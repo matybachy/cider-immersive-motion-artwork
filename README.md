@@ -60,3 +60,7 @@ This is a personal plugin, developed against one library and one Cider installat
 - `plugin.js` — the whole plugin, one file.
 - `plugin.yml` — plugin metadata for Cider/PluginKit.
 - `CHANGELOG.md` — complete version history from v1.0.0 to v5.5.1.
+
+## Lyric Sources (modified version)
+
+The `lyric-sources/` folder contains my locally modified version of [Lyric Sources](https://github.com/Dazaike/cider-lyric-sources) by Dazaike, integrated with v5.6.0 smart lyrics selection and Desktop Lyrics. See `lyric-sources/README.md` for its changelog and installation.

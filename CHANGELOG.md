@@ -1,5 +1,30 @@
 # Changelog
 
+## v5.6.0 – Lyrics Integration & Desktop Lyrics Overhaul
+Released 20 December 2026. Feature update focused on smart lyrics source selection, synchronization accuracy, Desktop Lyrics integration and native instrumental animations.
+
+### Added
+- Smart lyrics source selection by synchronization quality, in this priority: Apple Music Word-by-Word, Lyric Sources Word-by-Word, Apple Music Line-by-Line, Lyric Sources Line-by-Line, remaining community and third-party providers, then static lyrics when enabled.
+- Automatic switching to Lyric Sources when Apple Music only offers Line-by-Line and better synchronization exists, with Apple Music preferred when both are line-level; fallback for tracks without native lyrics, reevaluation on track change, Catalog/Library ID matching, correction of outdated provider decisions and temporary overrides restored on track change. Manual Community selection is preserved.
+- Direct Desktop TTML integration: original TTML is read from the Lyric Sources cache and parsed independently, including word- and syllable-level timestamps and multiple timestamp formats, with delayed-lyrics detection, stale-track protection and fallback to the original desktop renderer.
+- Native progressive instrumental dots for Line-by-Line Desktop Lyrics, unified with Word-by-Word: three synchronized stages based on the real instrumental duration, native timing-based rendering, seek handling and no artificial looping or duplicate rows.
+- New "Lyrics source priority" settings section (automatic switching, keep Apple Music when both are line by line, retry when lyrics are missing, Lyric Sources timing on desktop — all enabled by default), persisted and included in settings export/import.
+
+### Improved
+- Word-by-Word synchronization extended to compatible Community lyrics using original word/syllable timestamps; genuine word-level sync is detected and artificial highlighting on Line-by-Line lyrics is prevented. Native Apple Music Word-by-Word rendering is preserved.
+- Line-by-Line highlighting restored for lyrics without word timestamps, with original line timing kept through vocal sections and automatic switching around instrumental gaps.
+- Instrumental countdown accuracy on the native playback clock, independent of the dot animation, with better pause/seek behavior.
+- Lyric Sources integration: direct use of its lyrics resolution API, synchronization-quality evaluation, BetterLyrics Portato and other provider compatibility, separate cache keys for automatic/manual selection and priority preferences, and recovery when an external source appears after native lyrics loaded. No dependency on a specific dynamically loaded LyricsComposable module.
+- Reliability: automatic retries, no long-term caching of failed searches, bounded provider timeouts, TTML validation, stale-response and overlapping-switch safeguards, and rate-limited source correction.
+
+### Fixed
+- Community Word-by-Word lyrics showing as Line-by-Line on Desktop Lyrics, and Line-by-Line lyrics receiving artificial Word-by-Word highlighting.
+- Missing, static, duplicated or overlapping instrumental dots and countdown rows, wrong highlighting after seeking, and sync mode sticking after instrumental sections.
+- Apple Music Line-by-Line overriding higher-quality Community lyrics, stale stored overrides, Community selection returning native lyrics, false "Lyrics not found" results, delayed loading and Library/Catalog ID inconsistencies.
+
+### Compatibility
+- Animated and self-uploaded artwork, native Apple Music artwork, Custom EDM, Immersive Lyrics, Mini Player, album backgrounds, library fixes and interface enhancements are unchanged.
+
 ## 1.x – Initial Release
 ### v1.0.0 – Initial Motion Artwork Engine
 #### Added

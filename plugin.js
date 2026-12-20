@@ -1,3 +1,5 @@
+
+
 const ID='local.immersive-motion-artwork';
 const PREFIX='[self-motion-art]';
 
@@ -7,7 +9,7 @@ const norm=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocal
 const unref=v=>v&&v.__v_isRef===true?v.value:v;
 const text=v=>typeof v==='string'?v.trim():'';
 const ids=v=>[v?.id,v?.songId,v?._songId,v?.attributes?.playParams?.id,v?.attributes?.playParams?.catalogId,v?.attributes?.playParams?.libraryId].filter(Boolean).map(String);
-function catalogResources(r){const rel=unref(r?.relationships?.catalog);return (Array.isArray(rel)?rel:[rel]).flatMap(x=>Array.isArray(x?.data)?x.data:[]).filter(x=>x&&x.type==='albums');}
+const SM552_DESKTOP_KEY="cider.desktopLyricsDots"; let sm552DesktopBridge=null; function sm552DesktopEnabled(){try{return localStorage.getItem(SM552_DESKTOP_KEY)!=="false"}catch{return true}} const SM555_IMM_KEY="cider.immersiveLyricsCountdown",SM555_DESK_COUNT="cider.desktopLyricsCountdown"; const sm555On=k=>localStorage.getItem(k)!=="false"; let sm555Raw=null,sm555Wire=null,sm555Cache=null,sm555Load=false,sm555LastPanel=0; function sm555IsImmersive(d){return !!d.closest('.player-modal,.immersive-layer,.is-immersive,.lyric-focus-view,.clp-focus,[sfc-name="ImmersiveSingLyrics"],[sfc-name="ImmersiveSingAlong"]')} function sm555FindCache(){ if(sm555Load)return;sm555Load=true; (async()=>{const urls=[...performance.getEntriesByType("resource").map(e=>e.name),...Array.from(document.querySelectorAll("script[src],link[href]"),e=>e.src||e.href)];const url=urls.find(u=>u&&new URL(u,location.href).origin===location.origin&&/\/podrouter-store-[^/]+\.js(?:[?#]|$)/i.test(u));if(!url)return;const r=await fetch(url);if(!r.ok)return;const body=await r.text(),a=body.match(/\buseLyricStore\s+as\s+([\w$]+)/)?.[1];if(a){const m=await import(url);if(typeof m[a]==="function")sm555Cache=m[a]()}})().catch(()=>{}); } function sm555GapEnd(start){ const info=trackInfo(),keys=new Set([...info.trackIds,...ids(info.ext)].map(String)); const raw=sm552DesktopBridge?.last;if(raw!==sm555Raw){sm555Raw=raw;try{sm555Wire=JSON.parse(JSON.parse(raw).v)}catch{sm555Wire=null}} const p=sm555Wire;if(p&&keys.has(String(p.id))){const l=p.lines?.find(x=>(x.f&4)&&Math.abs(x.s/1000-start)<.15&&x.e>x.s);if(l)return l.e/1000} const rows=unref(sm555Cache?.lyricStore);if(Array.isArray(rows)){for(const entry of rows){if(!keys.has(String(entry.songId)))continue;const l=entry.lyrics?.find(x=>x.empty&&Math.abs(Number(x.start)-start)<.15&&Number(x.end)>start);if(l)return Number(l.end)}} sm555FindCache();return NaN; } function sm555FocusSettings(){ const now=Date.now();if(now-sm555LastPanel<400)return;sm555LastPanel=now; for(const panel of document.querySelectorAll(".sing-options-panel")){ let row=panel.querySelector("[data-sm555-immersive-toggle]");if(!row){row=document.createElement("label");row.setAttribute("data-sm555-immersive-toggle","");row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;cursor:pointer;font-size:14px;";const title=document.createElement("span");title.textContent="Show instrumental countdown";const i=document.createElement("input");i.type="checkbox";i.style.cssText="width:18px;height:18px;accent-color:var(--q-primary,currentColor);";i.onchange=()=>localStorage.setItem(SM555_IMM_KEY,String(i.checked));row.append(title,i);(panel.querySelector(".q-list-rounded")||panel).append(row)} const input=row.querySelector("input");if(input)input.checked=sm555On(SM555_IMM_KEY); } } function sm556GapRows(p){ if(!p||!["Word","Line"].includes(p.timing)||!Array.isArray(p.lines))return []; const valid=l=>l&&Number.isFinite(l.s)&&Number.isFinite(l.e)&&l.e>l.s; const vocals=p.lines.filter(l=>valid(l)&&!(l.f&4)&&typeof l.t==="string"&&l.t.trim()); if(!vocals.length)return []; return p.lines.filter(l=>valid(l)&&(l.f&4)&&!(l.f&2)&&!String(l.t??"").trim()&&l.e-l.s>=1000&&!vocals.some(v=>v.s<l.e&&v.e>l.s)); } function sm556ClockTime(state,p){ const c=state?.clock;if(!c||String(c.id)!==String(p?.id)||!Number.isFinite(c.pos)||!Number.isFinite(c.ts))return NaN; const age=Date.now()-c.ts;if(Math.abs(age)>86400000)return NaN; return Math.max(0,c.pos+(c.playing?Math.max(0,age)*(Number.isFinite(c.rate)?c.rate:1):0)-(Number(c.lag)||0)); } let sm559Next=0,sm559Seen="",sm559Job=""; function sm559Pick(p){ const a=trackInfo(),k=String(p?.id??""),all=[...a.trackIds,...ids(a.ext)],c=window.__CLS52__; if(!sm555On("sm56.desktop")||!k||!all.includes(k)||!c||!a.item)return null; const pref=window.CiderApp?.app?.config?.globalProperties?.$pinia?._s?.get("lyrics-preferences"),lang=a.item.attributes?.audioLocale,mode=[a.item.attributes?.playParams?.catalogId,k,...all].filter(Boolean).map(x=>pref?.getEffectiveProvider?.(String(x),lang)).find(x=>x&&x!=="auto")||"auto"; if(mode!=="user"&&(!sm555On("sm56.auto")||mode!=="auto"||p.timing==="Word"&&p.lines?.some(l=>l.w?.length>1)))return null; const r=c.read(a.item),key=k+"|"+mode; if(!r&&sm559Job!==key&&typeof c.resolve==="function"){sm559Job=key;Promise.resolve(c.resolve(a.item)).catch(()=>{})} return {key,r,mode}} function sm559Tick(){try{ if(Date.now()<sm559Next)return;sm559Next=Date.now()+800; const b=sm552DesktopBridge;if(!b?.active||!b.last||b.cfg?.lyrics==="off")return; const x=sm559Pick(JSON.parse(JSON.parse(b.last).v)); if(x?.r?.ttml&&x.r.ttml!==sm559Seen)sm552DesktopReplay() }catch{}} function sm557Source(p){try{if(!sm555On("sm56.desktop")||!sm555On("sm56.auto")&&!sm559Pick(p))return p; const x=sm559Pick(p),r=x?.r;sm559Seen=r?.ttml||"";if(sm555On("sm56.tie")&&x?.mode==="auto"&&r?.syncType==="line"&&p.timing==="Line"&&p.lines?.some(l=>l.t?.trim()&&!(l.f&4)))return p; if(!sm559Seen||!["syllable","word","line"].includes(r.syncType))return sm559Old(p); const doc=new DOMParser().parseFromString(sm559Seen,"application/xml"),ms=v=>v?Math.round(v.endsWith("ms")?parseFloat(v):1000*v.replace(/s$/,"").split(":").reduce((n,x)=>60*n+Number(x),0)):NaN,rows=[]; for(const el of doc.getElementsByTagNameNS("*","p")){ const s=ms(el.getAttribute("begin")),e=ms(el.getAttribute("end")),t=el.textContent; if(!(s>=0&&e>s)||!t.trim())continue; let w=[],i=0; if(r.syncType!=="line")for(const z of el.getElementsByTagNameNS("*","span")){ if(!z.hasAttribute("begin")||z.getElementsByTagNameNS("*","span").length)continue; const u=z.textContent.trim(),a=ms(z.getAttribute("begin")),b=ms(z.getAttribute("end")),j=t.indexOf(u,i); if(!u)continue; if(j<0||!(a>=s-2&&b>a&&a>=(w.at(-1)?.[0]??0))){w=[];break} if(w.length)w.at(-1)[2]+=t.slice(i,j); w.push([a,b,t.slice(w.length?j:0,j+u.length)]);i=j+u.length} if(w.length)w.at(-1)[2]+=t.slice(i); rows.push(w.length?{s,e:Math.max(e,...w.map(v=>v[1])),t,w}:{s,e,t})} if(!rows.length)return sm559Old(p); const lines=[];let end=0; for(const l of rows.sort((a,b)=>a.s-b.s)){if(l.s-end>=4000)lines.push({s:end,e:l.s,t:"",f:4});lines.push(l);end=Math.max(end,l.e)} return {...p,lines,timing:rows.some(l=>l.w?.length>1)?"Word":"Line"} }catch{return sm559Old(p)}} function sm559Old(p){try{ if(!p?.lines?.length||!["Word","Line"].includes(p.timing))return p; const a=trackInfo(),k=new Set([p.id,...a.trackIds,...ids(a.ext)].filter(Boolean).map(String)),c=window.CiderApp?.app?.config?.globalProperties?.$pinia?._s?.get("lyric-store")?.lyricStore?.find(x=>k.has(String(x.songId))); if(c&&c.info?.provider!=="User")return p; const xml=c?.ttml||window.__CLS52__?.read(a.item)?.ttml; if(!xml)return p; const doc=new DOMParser().parseFromString(xml,"application/xml"),ms=v=>v?Math.round(v.endsWith("ms")?parseFloat(v):1000*v.replace(/s$/,"").split(":").reduce((n,x)=>60*n+Number(x),0)):NaN,n=t=>String(t??"").replace(/\s/g,""),rows=new Map(); for(const r of doc.getElementsByTagNameNS("*","p"))rows.set(ms(r.getAttribute("begin")),r); let hit=0,total=0; const lines=p.lines.map(l=>{ if(l.f&6||!n(l.t))return l;total++; const r=rows.get(l.s)??rows.get(l.s-1)??rows.get(l.s+1); if(!r||n(r.textContent)!==n(l.t))return l;hit++; let i=0,w=[]; for(const z of r.getElementsByTagNameNS("*","span")){ if(!z.hasAttribute("begin")||z.getElementsByTagNameNS("*","span").length)continue; const t=z.textContent.trim(),s=ms(z.getAttribute("begin")),e=ms(z.getAttribute("end")),j=l.t.indexOf(t,i); if(!t)continue; if(j<0||l.t.slice(i,j).trim()||!(s>=l.s-2&&e>s&&s>=(w.at(-1)?.[0]??0)))return l; if(w.length)w.at(-1)[2]+=l.t.slice(i,j); w.push([s,e,l.t.slice(w.length?j:0,j+t.length)]);i=j+t.length} if(w.length>(l.w?.length||0)&&!l.t.slice(i).trim()){w.at(-1)[2]+=l.t.slice(i);return {...l,w,e:Math.max(...w.map(x=>x[1]))}} const e=l.w?.length?Math.max(...l.w.map(x=>x[1])):ms(r.getAttribute("end")); return e>l.s&&e<l.e?{...l,e}:l}); if(!total||hit<total*.7)return p; let end=0;const out=[]; for(const l of lines){if(!(l.f&6)&&n(l.t)&&l.s-end>=4000)out.push({s:end,e:l.s,t:"",f:4});out.push(l);end=Math.max(end,l.e)} return {...p,lines:out,timing:lines.some(l=>l.w?.length>1)?"Word":"Line"} }catch{return p}} const sm558Fixed=true;function sm552DesktopMap(p,now=NaN,gaps=sm556GapRows(p)){if(!gaps.length)return p;const targets=new Set(gaps),native=p.timing==="Word"&&p.lines.some(l=>!(l.f&4)&&l.w?.length>1),active=gaps.find(l=>now>=l.s&&now<l.e),count=sm555On(SM555_DESK_COUNT);return {...p,timing:native||active?"Word":"Line",lines:p.lines.map(l=>{if(!targets.has(l)){if(native||!l.w)return l;const {w,...rest}=l;return rest}const {s,e}=l,d="\u2022",a=Math.round(s+(e-s)/3),b=Math.round(s+2*(e-s)/3),t=d+(count&&active===l?"  "+Math.ceil((e-now)/1000)+" s":""),row={s,e,t:d+" "+d+" "+t};if(native||active===l)row.w=[[s,a,d+" "],[a,b,d+" "],[b,e,t]];return row})}} let sm560Check=0,sm560Sig=""; function sm560Read(p){ const a=trackInfo(),keys=[...a.trackIds,...ids(a.ext)]; if(!keys.includes(String(p.id)))return []; const cache=window.CiderApp?.app?.config?.globalProperties?.$pinia?._s?.get("lyric-store")?.lyricStore||[]; return cache.filter(c=>keys.includes(String(c.songId))).flatMap(c=>(c.lyrics||[]).filter(l=>l.empty&&!l.isBackground).map(l=>({s:Math.round(l.start*1000),e:Math.round(l.end*1000)})))} function sm560Tick(){try{const b=sm552DesktopBridge,p=b?.payload;if(!b?.active||p?.timing!=="Line"||!sm552DesktopEnabled()||Date.now()<sm560Check)return;sm560Check=Date.now()+1000;const g=sm560Read(p),sig=JSON.stringify(g);if(sig!==sm560Sig&&g.length){sm560Sig=sig;sm552DesktopReplay()}}catch{}} function sm560Merge(p,raw){ try{ if(p?.timing!=="Line"||!p.lines?.length||!sm552DesktopEnabled())return p; const gap=l=>!(l.f&2)&&(!String(l.t??"").trim()||/^(?:[.\u2022\u00b7\u25cf]\s*){3}$|^\u2026$/.test(l.t.trim())),stored=sm560Read(p); sm560Sig=JSON.stringify(stored); const all=[...p.lines.filter(gap),...raw.lines.filter(gap),...stored],lines=p.lines.filter(l=>!gap(l)).map(l=>({...l})).sort((a,b)=>a.s-b.s); if(!lines.length)return p; const out=[];let end=0; for(const l of lines){ const prev=out.at(-1),g=all.find(x=>x.s>=end-50&&x.s<l.s&&x.e-x.s>=1000&&Math.abs(x.e-l.s)<=350)||all.find(x=>prev&&x.s>prev.s+150&&x.s<l.s&&x.e-x.s>=1000&&Math.abs(x.e-l.s)<=350&&Math.abs(prev.e-l.s)<=350&&!(prev.f&2)); if(g&&prev&&g.s<end&&g.s>prev.s&&!(prev.f&2)){prev.e=g.s;end=Math.max(g.s,...out.map(v=>v.e))} if(l.s-end>=(g?1000:4000))out.push({s:end,e:l.s,t:"",f:4}); out.push(l);end=Math.max(end,l.e)} const tail=p.lines.find(l=>gap(l)&&l.s>=end&&l.e-l.s>=1000); if(tail)out.push({s:tail.s,e:tail.e,t:"",f:4}); return {...p,lines:out} }catch{return p}} function sm556DesktopTick(){sm560Tick();sm559Tick(); const s=sm552DesktopBridge;if(!s?.active||!s.payload||!s.message||s.cfg?.lyrics==="off"||!sm552DesktopEnabled()||!s.gaps?.length)return;const now=sm556ClockTime(s,s.payload);if(!Number.isFinite(now))return;const g=s.gaps.find(l=>now>=l.s&&now<l.e),key=g?g.s+"|"+Math.ceil((g.e-now)/1000):"idle";if(s.countKey===key)return; const next=sm552DesktopMap(s.payload,now,s.gaps),candidate=JSON.stringify({...s.message,v:JSON.stringify(next)});if(candidate!==s.sent){try{Reflect.apply(s.original,s.webview,[candidate]);s.sent=candidate;s.modified=true;s.countUpdates++}catch(e){s.error=String(e);return}} s.countKey=key; } function sm556ClassicRemaining(dots,now){ if(!Number.isFinite(now)||Number(getComputedStyle(dots).opacity)<=.02||!visible(dots))return 0; for(let el=dots,i=0;el&&i<6;el=el.parentElement,i++){const instances=[el.__vueParentComponent?.props,el.__vnode?.component?.props,el.__vnode?.props];for(const p of instances){if(!p)continue;const l=unref(p.lyric),start=Number(unref(p.start??l?.start)),end=Number(unref(p.end??l?.end)),current=Number(unref(p.current??now));if(Number.isFinite(start)&&Number.isFinite(end)&&Number.isFinite(current)&&start<=current&&current<end)return Math.ceil(end-current)}} const state=sm552DesktopBridge,p=state?.payload,info=trackInfo(),keys=new Set([...info.trackIds,...ids(info.ext)].map(String)); if(p&&(keys.has(String(p.id))||String(state.clock?.id)===String(p.id))){const ms=sm556ClockTime(state,p),t=Number.isFinite(ms)?ms/1000:now;const l=p.lines?.find(x=>(x.f&4)&&Number.isFinite(x.s)&&Number.isFinite(x.e)&&t>=x.s/1000&&t<x.e/1000);if(l)return Math.ceil(l.e/1000-t)} const rows=unref(sm555Cache?.lyricStore);if(Array.isArray(rows)){for(const entry of rows){if(!keys.has(String(entry.songId)))continue;const l=entry.lyrics?.find(x=>x.empty&&Number(x.start)<=now&&now<Number(x.end));if(l)return Math.ceil(Number(l.end)-now)}} sm555FindCache();return 0; } function sm552DesktopStart(){ if(sm552DesktopBridge)return;const webview=window.chrome?.webview;const state={active:false,webview,original:null,descriptor:null,wrapper:null,last:null,modified:false,messages:0,converted:0,error:null,payload:null,message:null,clock:null,cfg:null,gaps:[],sent:null,countKey:null,countUpdates:0};sm552DesktopBridge=state; window.__smDesktopLyricsDots={status:()=>({enabled:sm552DesktopEnabled(),countdown:sm555On(SM555_DESK_COUNT),installed:state.active&&webview?.postMessage===state.wrapper,messages:state.messages,converted:state.converted,countUpdates:state.countUpdates,clock:!!state.clock,error:state.error})}; if((window.__CIDER_IPC__?.version??0)<2||typeof webview?.postMessage!=="function"){state.error="Native IPC unavailable";return} try{state.original=webview.postMessage;state.descriptor=Object.getOwnPropertyDescriptor(webview,"postMessage");state.wrapper=function(...args){ const raw=args[0];let candidate=raw,matched=false; if(state.active&&typeof raw==="string"&&raw.includes("shell.")){try{const m=JSON.parse(raw);if(typeof m?.v==="string"){ if(m.t==="shell.clock"){state.clock=JSON.parse(m.v)} else if(m.t==="shell.cfg"){state.cfg=JSON.parse(m.v);if(state.cfg.lyrics==="off")state.clock=null} else if(m.t==="shell.lyrics"){const rawP=JSON.parse(m.v),p=sm560Merge(sm557Source(rawP),rawP);if(p!==rawP)candidate=JSON.stringify({...m,v:JSON.stringify(p)});matched=true;state.payload=p;state.message=m;state.gaps=sm556GapRows(p);state.countKey=null;if(sm552DesktopEnabled()&&state.gaps.length){const next=sm552DesktopMap(p,sm556ClockTime(state,p),state.gaps);candidate=JSON.stringify({...m,v:JSON.stringify(next)})}} }}catch(e){state.error=String(e);candidate=raw}} if(candidate!==raw)args[0]=candidate;const result=Reflect.apply(state.original,this,args);if(matched){state.last=raw;state.sent=candidate;state.modified=candidate!==raw;state.messages++;state.converted=state.modified?state.gaps.length:0}return result; }; try{webview.postMessage=state.wrapper}catch{}if(webview.postMessage!==state.wrapper){if(state.descriptor&&!state.descriptor.configurable)throw Error("Native postMessage is not writable");Object.defineProperty(webview,"postMessage",{value:state.wrapper,writable:true,configurable:true,enumerable:state.descriptor?.enumerable??true})}if(webview.postMessage!==state.wrapper)throw Error("Native postMessage hook unavailable");state.active=true }catch(e){state.error=String(e)} } function sm552DesktopReplay(){ const s=sm552DesktopBridge;if(!s?.active||!s.last)return; try{Reflect.apply(s.wrapper,s.webview,[s.last])}catch(e){s.error=String(e)} } function sm552DesktopStop(){ const s=sm552DesktopBridge;if(!s)return; s.active=false; if(s.modified&&s.last)try{Reflect.apply(s.original,s.webview,[s.last])}catch{} try{if(s.wrapper&&s.webview?.postMessage===s.wrapper){if(s.descriptor)Object.defineProperty(s.webview,"postMessage",s.descriptor);else delete s.webview.postMessage}}catch{try{if(s.webview.postMessage===s.wrapper)s.webview.postMessage=s.original}catch{}} sm552DesktopBridge=null;delete window.__smDesktopLyricsDots; } function catalogResources(r){const rel=unref(r?.relationships?.catalog);return (Array.isArray(rel)?rel:[rel]).flatMap(x=>Array.isArray(x?.data)?x.data:[]).filter(x=>x&&x.type==='albums');}
 const albumIds=v=>[v?.id,v?.attributes?.playParams?.id,v?.attributes?.playParams?.catalogId,v?.attributes?.playParams?.libraryId,...catalogResources(v).map(x=>x.id)].filter(Boolean).map(String);
 
 const libraryRows=new Map(),libraryNames=new Map();let libraryJob=null,libraryLoadedAt=0,libraryEpoch=0,libraryError='',libraryOrigin='none';
@@ -15,6 +17,9 @@ function indexLibrary(payload){const raw=unref(payload?.libraryAlbums??payload?.
 function libraryMatch(info){if(!info)return null;for(const k of info.keys??[]){if(k.startsWith('id:')&&libraryRows.has(k.slice(3))){const r=libraryRows.get(k.slice(3));if(!info.album||!info.artist||exactAlbum(r,info))return r;}}const hits=libraryNames.get(displayNorm(info.artist)+'\u001f'+displayNorm(info.album))??[];if(hits.length===1)return hits[0];const candidates=hits.filter(r=>info.year&&String(r.attributes?.releaseDate??'').startsWith(String(info.year)));if(candidates.length===1)return candidates[0];const catIds=new Set(hits.map(r=>catalogAlbumId({resource:r})).filter(Boolean));return hits.length>1&&catIds.size===1&&hits.every(r=>catalogAlbumId({resource:r}))?hits[0]:null;}
 function enrichAlbum(info){if(!info)return info;const indexed=libraryMatch(info),resource=info.resource??indexed??info.libraryResource;return resource?{...info,album:info.album||text(resource.attributes?.name),artist:info.artist||text(resource.attributes?.artistName),resource,libraryResource:indexed??info.libraryResource,keys:[...new Set([...(info.keys??[]),...albumIds(resource).map(x=>'id:'+x),...albumIds(indexed??info.libraryResource).map(x=>'id:'+x)])]}:info;}
 async function loadLibraryIndex(force=false){if(libraryJob)return libraryJob;if(!force&&Date.now()-libraryLoadedAt<120000)return libraryRows.size;const epoch=libraryEpoch;libraryJob=(async()=>{await Promise.resolve();try{const app=globalThis.CiderApp;const pinia=app?.app?.config?.globalProperties?.$pinia;const live=pinia?._s?.get?.('library-store');const n=indexLibrary(unref(live?.Albums));if(n)libraryOrigin='live library';else{const cached=await app?.DataStore?.getJSON?.('library/albums');if(epoch!==libraryEpoch)return 0;if(indexLibrary(cached))libraryOrigin='Cider DataStore library/albums';}if(!libraryRows.size&&typeof app?.v3==='function'&&settings.appleMotionFallback){let offset=0;for(let page=0;page<50;page++){if(epoch!==libraryEpoch||!active||!settings.appleMotionFallback)break;const res=await app.v3('/v1/me/library/albums',{offset,limit:100,include:'catalog','art[url]':'f'},{suppressServiceIssue:true,throwOnHTTPError:true});if(epoch!==libraryEpoch)return 0;const rows=dataArray(res);if(!rows.length)break;indexLibrary(rows);libraryOrigin='library API';offset+=rows.length;const next=res?.data?.next??res?.next;if(!next&&rows.length<100)break;}}libraryError='';}catch(e){libraryError=String(e?.message||e).slice(0,200);}finally{if(epoch===libraryEpoch){libraryLoadedAt=Date.now();libraryJob=null;schedule();}}return libraryRows.size;})();return libraryJob;}
+
+
+
 
 function hostCustomizationStore(app=globalThis.CiderApp,plugins=globalThis.__PLUGINSYS__,doc=globalThis.document){
  const vue=app?.app??doc?.querySelector?.('#app')?.__vue_app__;const provides=vue?._context?.provides;const roots=[app?.store,vue?.config?.globalProperties?.$pinia,plugins?.Stores?.appleMusicStore?._p,plugins?.Stores?.playbackFacadeStore?._p,...(provides?Reflect.ownKeys(provides).map(k=>provides[k]).filter(x=>x?._s?.get):[])];
@@ -26,6 +31,8 @@ function registryAssetPath(id){return typeof id==='string'&&/^[a-f0-9]{64}$/.tes
 function registryImagePaths(piece,width=600){const original=piece?.image;const candidates=[original,...Object.values(piece?.derivatives??{})].filter(x=>registryAssetPath(x?.asset)&&Number.isFinite(Number(x.width))&&Number(x.width)>0);candidates.sort((a,b)=>Math.abs(Math.log(Number(a.width)/width))-Math.abs(Math.log(Number(b.width)/width))||Number(b.width)-Number(a.width));return [...new Set(candidates.map(x=>registryAssetPath(x.asset)))];}
 function registryImage(piece,width=600){return registryImagePaths(piece,width)[0]??null;}
 
+
+
 function registrySlotPiece(store,entry,slot){
  const r=entry?.record;if(r?.kind!=='album')return null;
  const ref=r.artwork?.[slot];if(!ref)return null;
@@ -36,13 +43,15 @@ function registryStillSelection(store,ids,width=600){
  if(!store||unref(store.available)!==true||!ids)return null;
  const library=ids.libraryId?registryEntry(store,{kind:'album',libraryId:ids.libraryId}):null;
  const catalog=ids.catalogId?registryEntry(store,{kind:'album',catalogId:ids.catalogId}):null;
-
+ 
  for(const [scope,entry] of [['library',library],['catalog',catalog]]){
   const piece=registrySlotPiece(store,entry,'still');const paths=registryImagePaths(piece,width);
   if(paths.length)return {entry,piece,paths,scope};
  }
  return null;
 }
+
+
 
 const orphanStillAlbums=new Map(), orphanStillAttempts=new Map();
 const confirmedStillAlbums=new Map([['l.1bpUv4C',{album:'Three Days Grace (Expanded Edition)',artist:'Three Days Grace',catalogIds:[],source:'user-confirmed library identity'}]]);
@@ -58,12 +67,13 @@ function orphanStillSelection(info,store,width=600){
   const paths=registryImagePaths(piece,width);if(!paths.length)continue;
   const libraryIds=stillRecordLibraryIds(r);
   for(const libraryId of libraryIds){
-
+   
    if(ids?.libraryId===libraryId){matches.push({entry,piece,paths,scope:'record-library'});break;}
    const alias=stillIdentity(libraryId);if(!alias)continue;
    if(displayNorm(alias.album)!==displayNorm(info.album))continue;
    const suppliedArtist=displayNorm(info.artist), expectedArtist=displayNorm(alias.artist);
-
+   
+   
    const confirmed=confirmedStillAlbums.get(libraryId);
    if(suppliedArtist?suppliedArtist!==expectedArtist:!(confirmed&&displayNorm(confirmed.album)===displayNorm(info.album)))continue;
    const cats=[...new Set([...(r.ids?.catalog??[]).map(String),...(alias.catalogIds??[])])];
@@ -133,12 +143,12 @@ function metadataVideo(info){
 }
 function visible(el){try{const r=el.getBoundingClientRect();return el.isConnected&&r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none';}catch{return false;}}
 function pageResource(el){
-
+ 
  const possible=[el.item,el.__vueParentComponent?.props?.item,el.__vueParentComponent?.parent?.props?.item,el.__vueParentComponent?.props?.album,el.__vueParentComponent?.parent?.props?.album];
  return possible.map(unref).find(v=>v&&typeof v==='object'&&/^(library-)?albums$/.test(v.type??'')&&v.attributes?.name)||null;
 }
 function albumHeader(el){
-
+ 
  if(el.closest('.immersive-artwork,.immersive-layer,.immersive-layer-host,[data-self-motion-overlay]'))return null;
  let node=el;
  for(let i=0;i<5&&node;i++,node=node.parentElement){
@@ -149,6 +159,7 @@ function albumHeader(el){
 }
 function sourceOf(video){return video.currentSrc||video.getAttribute('src')||video.src||video.querySelector('source[src]')?.getAttribute('src')||'';}
 
+
 const albumIdentityHints=new Map();
 function rememberIdentityHint(info){if(!info?.album||!info.artist)return;const k=norm(info.album), artist=norm(info.artist);let hints=albumIdentityHints.get(k);if(!hints)albumIdentityHints.set(k,hints=new Map());hints.set(artist,{album:info.album,artist:info.artist,keys:info.keys??[]});}
 function observedAlbums(doc=document,playing=trackInfo(),manualArtist=''){
@@ -158,7 +169,7 @@ function observedAlbums(doc=document,playing=trackInfo(),manualArtist=''){
    const animation=video.closest('.animated'); const el=video.closest('.artwork[alt]');
    if(!el||!animation||!el.isConnected)continue;
    const raw=sourceOf(video),url=nativeAssetURL(raw,doc.location.href)||localVideoURL(raw,doc.location.href);
-
+   
    const header=albumHeader(el); if(!url||(!nativeAssetURL(raw,doc.location.href)&&!header))continue;
    const r=pageResource(el);const album=text(r?.attributes?.name)||text(el.getAttribute('alt'))||text(header?.details.querySelector('.title-text')?.textContent);
    if(!album)continue;
@@ -203,7 +214,7 @@ async function fetchClip(url){
 }
 let active=false,timer=null,observer=null,style=null,menuOff=[],generation=0,loadedKey='',loaded=null,objectURL=null,objectBlob=null,lastError='',lastSaved='',scheduled=false;
 const attempts=new Map(),pending=new Set(),mounts=new Map();
-const settings={enabled:true,autoLearn:true,previews:true,nativeAppBackground:true,nativeImmersiveBackground:true,previewLimit:0,previewLimitRevision:3,aacBadgeFallback:true,appleMotionFallback:true,localMotionEnabled:true,miniPlayerMotion:true,localStaticArtwork:true};
+const settings={enabled:true,autoLearn:true,previews:true,nativeAppBackground:true,nativeImmersiveBackground:true,fullAlbumBackground:true,previewLimit:0,previewLimitRevision:3,aacBadgeFallback:true,appleMotionFallback:true,localMotionEnabled:true,miniPlayerMotion:true,localStaticArtwork:true};
 try{const old=JSON.parse(localStorage.getItem(DB+'.settings')||'{}');Object.assign(settings,old);if(old.previewLimitRevision!==3){settings.previewLimit=0;settings.previewLimitRevision=3;}}catch{}
 settings.autoLearn=true; settings.previewLimit=0;
 function previewLimit(){return 12;}
@@ -237,7 +248,7 @@ async function remember(candidate,force=false){
  const existing=await read(candidate.keys[0]);
  if(!force&&existing?.vid&&candidate.vid===existing.vid&&existing.assetURL===candidate.url){
    attempts.set(fingerprint,Infinity);
-
+   // If a second identity (catalog vs library) was discovered, store it too.
    if(candidate.keys.some(k=>!existing.keys?.includes(k))){const merged=[...new Set([...(existing.keys??[]),...candidate.keys])];await write(merged,{...existing,keys:merged});reloadPreviewIndex();}
    return false;
  }
@@ -248,7 +259,7 @@ async function remember(candidate,force=false){
 }
 function candidates(info){
  return observedAlbums(document,info).map(c=>{
-
+   // Associate catalog/library IDs only when the page artist and album agree with playback.
    if(equivalent(c,info))c.keys=[...new Set([...c.keys,...info.keys])];
    return c;
  });
@@ -257,7 +268,7 @@ function loadAlbum(info){const key=info.keys.join('|');if(key===loadedKey)return
  if(!key)return;(async()=>{for(const k of info.keys){const r=await read(k);if(g!==generation)return;if(r?.blob instanceof Blob){loaded=r;schedule();return;}}})().catch(e=>{lastError=String(e?.message||e);});}
 function mediaURL(blob){if(blob!==objectBlob){if(objectURL)URL.revokeObjectURL(objectURL);objectBlob=blob;objectURL=blob?URL.createObjectURL(blob):null;}return objectURL;}
 function source(info){if(!settings.localMotionEnabled){mediaURL(null);return null;}const native=registryMotionURL(info,1080);if(native){mediaURL(null);return native;}const r=matchFor(info);if(r?.blob)return mediaURL(r.blob);if(loaded?.blob&&loadedKey===info.keys.join('|'))return mediaURL(loaded.blob);mediaURL(null);return metadataVideo(info)||candidates(info).find(c=>c.customAsset&&c.ready&&equivalent(c,info))?.url||null;}
-
+// v3: previews and immersive backgrounds share the existing v2 cache.
 const previewIndex=new Map(), previewURLs=new Map();let previewAliases=new Map();
 let previewRevision=0, previewIndexLoaded=false;
 async function reloadPreviewIndex(){
@@ -266,12 +277,12 @@ async function reloadPreviewIndex(){
  previewIndex.clear();for(const r of rows)if(r?.blob instanceof Blob)for(const key of new Set([...(r.keys??[]),...(r.bulkExact?[]:keysFor(r.album,r.artist))]))previewIndex.set(key,r);
  previewAliases=buildAliasIndex(rows.filter(r=>!r.bulkExact));previewIndexLoaded=true;schedule();}catch(e){lastError=String(e?.message||e);}
 }
-
+// Cider 4.1 RichAlbumGrid uses ri-shelf-item, not MediaItem's mediaitem-card.
 const STANDARD_CARD='.mediaitem-card[item-type="albums"],.mediaitem-card[item-type="library-albums"]';
 const RICH_CARD='.ri-shelf-item[sfc-name="RichAlbumGridItem"],.ri-shelf-item[data-v-3b34dd20],.rich-item-grid .ri-shelf-item,.ri-shelf .ri-shelf-item';
 const CARD_SELECTOR=STANDARD_CARD+','+RICH_CARD;
 function previewHosts(doc=document){
-
+ // Inspect the actual artwork canvas and its album-card ancestor. No generic song tiles.
  return [...new Set([...doc.querySelectorAll(CARD_SELECTOR)].filter(card=>!card.closest('.player-modal,.immersive-layer,[data-self-motion-overlay]')).map(card=>card.querySelector('.amac')||card.querySelector('.shelf-artwork:has(img.amac__surface)')||card.querySelector('.artwork:has(img)')).filter(Boolean))];
 }
 function albumResourceForCard(card,host){
@@ -283,7 +294,7 @@ function cardInfo(host){
  const card=host.closest(CARD_SELECTOR);if(!card)return null;
  let r=albumResourceForCard(card,host);const rich=card.matches(RICH_CARD);
  const album=text(r?.attributes?.name)||text(v52OriginalTitle(card.querySelector('.item-name .title-text .ellipsis')))||text(v52OriginalTitle(card.querySelector('.item-name .title-text')))||text(card.querySelector('.item-name')?.getAttribute('title'))||text(card.querySelector('.item-name')?.textContent);
-
+ // The rich-grid artist row also contains a release-year badge. Read only the title node.
  const artist=text(r?.attributes?.artistName)||text(card.querySelector('.artistLink .title-text')?.getAttribute('title'))||text(card.querySelector('.artistLink .title-text')?.textContent)||text(card.querySelector('.artistLink')?.textContent).replace(/\s*·\s*\d{4}\s*$/,'').trim();
  const keys=keysFor(album,artist,[...albumIds(r),...(card.getAttribute('data-item-id')?[card.getAttribute('data-item-id')]:[])]);const year=Number(card.querySelector('.release-year-badge')?.textContent?.trim())||null;const info=enrichAlbum({album,artist,keys,year,card,resource:r,layout:rich?'rich-album-grid':'mediaitem-card'});rememberIdentityHint(info);return info;
 }
@@ -291,8 +302,11 @@ function recordFor(keys,album='',artist=''){for(const k of keys){const r=preview
 function matchFor(info){return info?recordFor(info.keys,info.album,info.artist):null;}
 function previewURL(record,used){const k=recordIdentity(record);used.add(k);let u=previewURLs.get(k);if(!u){u=URL.createObjectURL(record.blob);previewURLs.set(k,u);}return u;}
 function inViewport(el){if(!visible(el))return false;let r=el.getBoundingClientRect();let left=Math.max(0,r.left),right=Math.min(innerWidth,r.right),top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);for(let n=el.parentElement;n&&n!==document.body;n=n.parentElement){const css=getComputedStyle(n);if(/auto|scroll|hidden|clip/.test(css.overflowX)||/auto|scroll|hidden|clip/.test(css.overflowY)){const b=n.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(css.overflowX)){left=Math.max(left,b.left);right=Math.min(right,b.right);}if(/auto|scroll|hidden|clip/.test(css.overflowY)){top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}}return right-left>1&&bottom-top>1;}
-
-function backgroundTargets(doc=document){
+// Native background routing, inspected against original host build.
+// ChromeArtworkBlurMap and ImmersiveLayout's Default use currentArtworkUrlHiRes.
+// Simple artwork uses currentArtworkUrl; GradientMesh reads nowPlayingExtended.attributes.artwork.
+// Do NOT replace native canvases, write config, or play a second background video.
+const albumBackdropMarker = 'data-sm-album-backdrop'; const albumSurfaceMarker = 'data-sm-album-surface'; const albumBackdropCSS = ` .root-layout-container.browser-layer:has(> .top-blurmap[data-sm-album-backdrop]) { background-image: none !important; } .root-layout-container.browser-layer:has(> .top-blurmap[data-sm-album-backdrop])::before { background-image: none !important; background-color: transparent !important; }  [${albumBackdropMarker}], [${albumBackdropMarker}] :is(.blurmap-container,.blurmap-wrapper,.blurmap-gpu) { mask-image: none !important; -webkit-mask-image: none !important; clip-path: none !important; opacity: 1 !important; } [${albumSurfaceMarker}] { background-color: transparent !important; background-image: none !important; } [${albumSurfaceMarker}~="before"]::before, [${albumSurfaceMarker}~="after"]::after { background-color: transparent !important; background-image: none !important; } `; const albumBackground = {backdrop: null, header: null, surfaces: new Map(), checkedAt: -Infinity}; function clearAlbumBackground() { albumBackground.backdrop?.removeAttribute(albumBackdropMarker); for (const layer of albumBackground.surfaces.keys()) layer.removeAttribute(albumSurfaceMarker); albumBackground.surfaces.clear(); albumBackground.backdrop = null; albumBackground.header = null; albumBackground.checkedAt = -Infinity; } function fullAlbumBackgroundStatus() { return { enabled: settings.fullAlbumBackground !== false, active: !!albumBackground.backdrop?.isConnected, surfaces: [...albumBackground.surfaces.keys()].map(el => String(el.className || el.tagName)), }; } function albumBackdropContext() { const selector = '.root-layout-container.browser-layer'; const excluded = '.player-modal,.immersive-layer,.mini-player,.miniplayer,.oobe-wrapper,[inert],[hidden]'; for (const header of document.querySelectorAll('.album-details')) { if (header.closest(excluded) || !visible(header)) continue; const shell = header.closest(selector); const backdrop = shell?.querySelector(':scope > .top-blurmap'); const renderer = backdrop?.querySelector('.blurmap-container .blurmap'); if (!renderer || !visible(backdrop) || !visible(renderer)) continue; return {header, shell, backdrop}; } return null; } function syncFullAlbumBackground() { const context = settings.enabled && settings.fullAlbumBackground !== false && albumBackdropContext(); if (!context) { clearAlbumBackground(); return; } const {header, shell, backdrop} = context; if (albumBackground.header !== header || albumBackground.backdrop !== backdrop) { clearAlbumBackground(); albumBackground.header = header; albumBackground.backdrop = backdrop; backdrop.setAttribute(albumBackdropMarker, ''); } const now = performance.now(); if (now - albumBackground.checkedAt < 160) return; albumBackground.checkedAt = now; const path = []; for (let node = header.parentElement; node && node !== shell; node = node.parentElement) { path.push(node); } const frame = shell.getBoundingClientRect(); const wide = rect => rect.width >= frame.width * 0.68; const scrollport = path.find(node => { return wide(node.getBoundingClientRect()) && /^(auto|scroll|overlay)$/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 4; }); const page = path.findLast(node => !node.contains(backdrop) && wide(node.getBoundingClientRect())); const wanted = new Map(); const checked = new Set(); function consider(node, onHeaderPath) { if (checked.has(node) || node === backdrop || node.contains(backdrop)) return; checked.add(node); if (node.matches('button,a,canvas,img,video,svg') || node.closest('.artwork,.mediaitem-card,.ri-shelf-item,[role="dialog"],.player-modal,.mini-player,.miniplayer')) return; const rect = node.getBoundingClientRect(); const minHeight = frame.height * (onHeaderPath ? 0.18 : 0.24); if (!wide(rect) || rect.height < minHeight) return; const flags = []; for (const pseudo of ['before', 'after']) { const current = getComputedStyle(node, '::' + pseudo); if (current.content !== 'none' && current.content !== 'normal' && /^(absolute|fixed)$/.test(current.position) && parseFloat(current.width) >= rect.width * 0.68 && parseFloat(current.height) >= minHeight) flags.push(pseudo); } const previous = albumBackground.surfaces.get(node) || ''; const css = getComputedStyle(node); if (albumBackground.surfaces.has(node) || flags.length || css.backgroundImage !== 'none' || !['transparent', 'rgba(0, 0, 0, 0)'].includes(css.backgroundColor)) { wanted.set(node, flags.join(' ')); if (!albumBackground.surfaces.has(node) || previous !== flags.join(' ')) { node.setAttribute(albumSurfaceMarker, flags.join(' ')); } } } for (const node of path) consider(node, true); const sampleRoot = scrollport || page; if (sampleRoot) { const rect = sampleRoot.getBoundingClientRect(); const left = Math.max(0, rect.left), right = Math.min(innerWidth, rect.right); const top = Math.max(0, rect.top), bottom = Math.min(innerHeight, rect.bottom); if (right > left && bottom > top) { for (const x of [0.15, 0.55, 0.85]) for (const y of [0.3, 0.7, 0.9]) { const hit = document.elementsFromPoint(left + (right-left)*x, top + (bottom-top)*y).find(node => sampleRoot.contains(node)); for (let node = hit; node && node !== sampleRoot; node = node.parentElement) consider(node, false); } } } for (const [node, flags] of albumBackground.surfaces) { if (wanted.has(node)) continue; if (sampleRoot?.contains(node) && node.isConnected && !path.includes(node)) wanted.set(node, flags); else node.removeAttribute(albumSurfaceMarker); } albumBackground.surfaces = wanted; } function backgroundTargets(doc=document){
  const app=[...doc.querySelectorAll('.blurmap-container[data-v-3995cd20],.top-blurmap .blurmap-container,.mobile-shell-top-blurmap .blurmap-container')].filter(el=>visible(el)&&!el.closest('.oobe-wrapper,.player-modal,.mini-player,.miniplayer'));
  const immersive=[...doc.querySelectorAll('.player-modal > .blurmap,.player-modal [data-v-1bff5247].blurmap,.player-modal [data-v-a9a74466].blurmap')].filter(el=>el.isConnected&&!el.parentElement?.closest('.player-modal .blurmap'));
  return [...new Set([...app,...immersive])];
@@ -302,13 +316,14 @@ function backgroundModes(doc=document){
  const mesh=imm.filter(el=>el.querySelector('.gradient-mesh'));
  const simple=imm.filter(el=>el.querySelector('.simple-immersive-bg'));
  const standard=imm.filter(el=>!mesh.includes(el)&&!simple.includes(el)&&el.querySelector('.blurmap canvas, .blurmap-gpu canvas, canvas'));
-
+ // A hidden source image is mounted before the actual default renderer is ready.
  const waitingDefault=[...doc.querySelectorAll('.player-modal > img[data-v-1bff5247],.player-modal > img[data-v-a9a74466]')].some(el=>el.isConnected&&visible(el.parentElement));
  return {app:app.length,immersive:imm.length,default:standard.length,mesh:mesh.length,simple:simple.length,waitingDefault};
 }
 let nativeOwner=null,nativeJob=null,nativePoster=null,nativeSerial=0,nativeFailure='',nativeFailedKey='',nativeMeshError='',nativeLastTarget=0;
 const getField=(store,key)=>unref(store?.[key]);
 function setField(store,key,value){if(!store||!(key in store))throw new Error('Native source unavailable: '+key);const f=store[key];if(f?.__v_isRef===true)f.value=value;else store[key]=value;if(getField(store,key)!==value)throw new Error('Native source is read-only: '+key);}
+
 
 function originalArtworkURL(info){const raw=info.ext?.attributes?.artwork?.url||info.item?.attributes?.artwork?.url;return typeof raw==='string'?raw.replace(/\{[wh]\}/g,'512').replace(/\{f\}/g,'jpg').replace(/\{c\}/g,'bb'):'';}
 function restoreField(owner,key,info){
@@ -319,7 +334,7 @@ function restoreMesh(owner){if(owner)owner.mesh=null;}
 function restoreNative(info=trackInfo()){const o=nativeOwner;nativeOwner=null;if(!o)return;restoreMesh(o);for(const key of [...o.fields.keys()])restoreField(o,key,info);}
 function stopNative(info=trackInfo()){nativeSerial++;nativeJob?.cancel();nativeJob=null;restoreNative(info);nativeLastTarget=0;}
 function sampleColors(ctx,w,h){
-
+ // Small, deterministic color quantization of the center-square motion artwork.
  const pixels=ctx.getImageData(0,0,w,h).data,bins=new Map();const stride=Math.max(1,Math.floor(w*h/4096));
  for(let i=0;i<w*h;i+=stride){const p=i*4,r=pixels[p],g=pixels[p+1],b=pixels[p+2],key=(r>>5)*64+(g>>5)*8+(b>>5);const v=bins.get(key)||[0,0,0,0];v[0]+=r;v[1]+=g;v[2]+=b;v[3]++;bins.set(key,v);}
  const palette=[...bins.values()].sort((a,b)=>b[3]-a[3]).map(v=>v.slice(0,3).map(c=>Math.round(c/v[3])));
@@ -339,12 +354,12 @@ function makePoster(url,frame=null){
  timer=setTimeout(()=>finish(new Error('Native artwork frame timed out')),10000);video.src=url;video.load();return {promise,cancel:()=>finish(new Error('cancelled'))};
 }
 function applyField(owner,key){const current=getField(owner.store,key);if(current===owner.poster)return;if(!owner.fields.has(key)||owner.fields.get(key).original!==current)owner.fields.set(key,{original:current});setField(owner.store,key,owner.poster);}
-
+// Gradient Mesh reads track metadata; do not mutate it (prevents missing album/artist text).
 function applyMesh(){nativeMeshError='Gradient Mesh requires internal track metadata; left untouched for safety. Use Default background.';}
 function nativeBackground(info,url,posterOverride=null){
  const key=info.keys.join('|'),modes=backgroundModes();const app=settings.nativeAppBackground&&modes.app>0,imm=settings.nativeImmersiveBackground&&(modes.immersive>0||modes.waitingDefault);
  if(app||imm)nativeLastTarget=Date.now();
-
+ // Keep the source during the native open/close transition; do not reset the shader between views.
  const transition=!app&&!imm&&!!nativeOwner&&(settings.nativeAppBackground||settings.nativeImmersiveBackground)&&Date.now()-nativeLastTarget<1600;
  const eligible=!!(settings.enabled&&(app||imm||transition)&&(url||posterOverride)&&key&&info.store&&!document.hidden);
  if(!eligible){if(nativeOwner||nativeJob)stopNative(info);return;}
@@ -365,6 +380,8 @@ function nativeBackground(info,url,posterOverride=null){
  }catch(e){nativeFailure=String(e?.message||e);nativeFailedKey=targetKey;restoreNative(info);console.warn(PREFIX,'Native background:',nativeFailure);}
 }
 
+// Apple Music fallback. Catalog requests use Cider's existing authenticated v3 client.
+// Never put remote media in the local-upload database or overwrite track metadata.
 const officialCache=new Map(), officialInflight=new Map(),officialPosters=new Map();
 const MOTION_KEYS=['motionSquareVideo1x1','motionDetailSquare','motionWideVideo21x9','motionTallVideo3x4','motionDetailTall'];
 function officialVideoURL(value){
@@ -381,7 +398,7 @@ function catalogAlbumId(info){const r=info?.resource??info?.ar;const catalog=cat
 function officialKey(info){const id=catalogAlbumId(info);return id?'catalog:'+id:info?.album&&info?.artist?'name:'+norm(info.artist)+'\u001f'+norm(info.album):'';}
 function dataArray(response){const a=response?.data?.data??response?.data??response;return Array.isArray(a)?a:[];}
 function catalogMapRows(response){const root=response?.data?.resources??response?.resources;const rows=root?.albums;return rows&&typeof rows==='object'?Object.entries(rows).map(([id,r])=>({id,type:'albums',...(r&&typeof r==='object'?r:{})})):[];}
-
+// Same catalog mapping request as Cider's native getCatalogId helper. Exact library ID only.
 async function lookupLibraryCatalog(info,v3,opts){const libraryId=(info.keys??[]).find(k=>/^id:l\.[\w.-]+$/.test(k))?.slice(3)??(info.libraryResource?.type==='library-albums'?String(info.libraryResource.id):null);if(!libraryId||!/^l\.[\w.-]+$/.test(libraryId))return null;
  const response=await v3(`/v1/me/library/albums/${encodeURIComponent(libraryId)}`,{include:'catalog',fields:'id,playParams','format[resources]':'map'},opts);
  const rel=dataArray(response).flatMap(catalogResources);const ids=[...new Set([...rel,...catalogMapRows(response)].map(x=>String(x.id)).filter(x=>/^\d+$/.test(x)))];return ids.length===1?ids[0]:null;}
@@ -396,10 +413,10 @@ async function lookupOfficialAlbum(info,v3=globalThis.CiderApp?.v3?.bind(globalT
  const lib=(info?.keys??[]).find(k=>/^id:l\.[\w.-]+$/.test(k))?.slice(3);
  if(lib){const rows=dataArray(await v3(`/v1/me/library/albums/${encodeURIComponent(lib)}`,{include:'catalog','extend[albums]':['editorialVideo']},opts));const cat=catalogResources(rows.find(x=>x.id===lib));if(cat.length===1&&/^\d+$/.test(String(cat[0].id))){const direct=pickOfficialVideo(cat[0]?.attributes?.editorialVideo);if(direct)return direct;const rows2=dataArray(await v3(`/v1/catalog/$STOREFRONT/albums/${cat[0].id}`,query,opts));r=rows2.find(x=>x.type==='albums'&&String(x.id)===String(cat[0].id));}}
  if(!r&&info.album&&info.artist){
-
+ // Native Cider may return the catalog link in resources.albums instead of relationships.catalog.data.
  const mapped=await lookupLibraryCatalog(info,v3,opts).catch(e=>{if(/429|rate limit/i.test(String(e)))throw e;return null;});
  if(mapped){const rows=dataArray(await v3(`/v1/catalog/$STOREFRONT/albums/${mapped}`,query,opts));r=rows.find(x=>x.type==='albums'&&String(x.id)===mapped);if(r)return pickOfficialVideo(r.attributes?.editorialVideo);}
-
+ // A library album may carry a catalog ID even when the Vapor grid does not expose props.
  try{const response=await v3('/v1/me/library/search',{term:info.album,types:['library-albums'],limit:25},opts);const libRows=response?.data?.results?.['library-albums']?.data??response?.results?.['library-albums']?.data??[];const hits=[...new Map(libRows.filter(x=>x.type==='library-albums'&&exactAlbum(x,info)).map(x=>[x.id,x])).values()];if(hits.length===1){const item=hits[0];const libraryId=String(item.id);const catId=catalogAlbumId({resource:item});if(catId){const rows=dataArray(await v3(`/v1/catalog/$STOREFRONT/albums/${catId}`,query,opts));r=rows.find(x=>x.type==='albums'&&String(x.id)===catId);if(r)return pickOfficialVideo(r.attributes?.editorialVideo);}else if(/^l\.[\w.-]+$/.test(libraryId)){const rows=dataArray(await v3(`/v1/me/library/albums/${encodeURIComponent(libraryId)}`,{include:'catalog'},opts));const cat=catalogResources(rows.find(x=>x.id===libraryId));if(cat.length===1&&/^\d+$/.test(String(cat[0].id))){const direct=pickOfficialVideo(cat[0].attributes?.editorialVideo);if(direct)return direct;const found=dataArray(await v3(`/v1/catalog/$STOREFRONT/albums/${cat[0].id}`,query,opts));r=found.find(x=>x.type==='albums'&&String(x.id)===String(cat[0].id));if(r)return pickOfficialVideo(r.attributes?.editorialVideo);}}}}catch(e){if(/429|rate limit/i.test(String(e)))throw e;}
  const response=await v3('/v1/catalog/$STOREFRONT/search',{term:info.artist+' '+info.album,types:['albums'],limit:25,'extend[albums]':['editorialVideo']},opts);const results=response?.data?.results?.albums?.data??response?.results?.albums?.data??[];const matches=[...new Map(results.filter(x=>x.type==='albums'&&exactAlbum(x,info)).map(x=>[x.id,x])).values()];if(matches.length!==1){const byYear=matches.filter(x=>info.year&&String(x.attributes?.releaseDate??'').startsWith(String(info.year)));if(byYear.length!==1)return null;matches.splice(0,matches.length,byYear[0]);}const item=matches[0];if(!/^\d+$/.test(String(item.id)))return null;const direct=pickOfficialVideo(item.attributes?.editorialVideo);if(direct)return direct;const rows=dataArray(await v3(`/v1/catalog/$STOREFRONT/albums/${item.id}`,query,opts));r=rows.find(x=>x.type==='albums'&&String(x.id)===String(item.id));}
  }
@@ -432,7 +449,7 @@ async function scanLibraryMotion(force=false){
    for(const id of chunk){const key='catalog:'+id,url=results.get(id),previous=officialCache.get(key);if(url){rememberOfficialResult(key,url);officialQueue.delete(key);libraryMotionReport.checked++;libraryMotionReport.found++;}else if(previous?.url&&previous.until>Date.now()){libraryMotionReport.checked++;libraryMotionReport.found++;}else if(previous?.state==='no-match'&&previous.until>Date.now()&&!force){libraryMotionReport.checked++;libraryMotionReport.missing++;}else if(!officialInflight.has(key)){officialCache.delete(key);officialQueue.set(key,all.get(id));libraryMotionReport.pendingVerification++;}}
    schedule();pumpOfficial();if(i+20<todo.length)await new Promise(r=>setTimeout(r,200));
   }
-
+  // Library entries without a catalog relationship still get a normal identity lookup.
   for(const r of libraryRows.values()){if(epoch!==libraryMotionEpoch||!active||!settings.appleMotionFallback)break;const info={album:r.attributes?.name,artist:r.attributes?.artistName,resource:r,keys:keysFor(r.attributes?.name,r.attributes?.artistName,albumIds(r))};if(!catalogAlbumId(info))cachedOfficial(info,true);}
  }catch(e){libraryMotionReport.error=String(e?.message||e).slice(0,200);}finally{if(epoch===libraryMotionEpoch){libraryMotionScannedAt=Date.now();libraryMotionJob=null;schedule();}}return {...libraryMotionReport};})();return libraryMotionJob;
 }
@@ -452,7 +469,8 @@ function cachedOfficial(info,request=false){
 function officialCardVideo(info,request=false){if(!settings.appleMotionFallback||!info)return null;info=enrichAlbum(info);const r=info.resource;return pickOfficialVideo(r?.attributes?.editorialVideo,...catalogResources(r).map(x=>x?.attributes?.editorialVideo))||nativeCardAppleURL(info)||cachedOfficial(info,request);}
 function officialTrackVideo(info,request=false,ignoreSetting=false){if((!settings.appleMotionFallback&&!ignoreSetting)||!info)return null;const s=info.store;const owner=unref(s?.editorialVideoOwnerId);const matches=owner!=null&&info.trackIds.includes(String(owner));return pickOfficialVideo(info.ar?.attributes?.editorialVideo,info.item?.attributes?.editorialVideo,info.ext?.attributes?.editorialVideo,matches?unref(s?.editorialVideo):null)|| (matches?officialVideoURL(unref(s?.currentVideoArtworkUrl)):null)||cachedOfficial(info,request);}
 function appleMotionStatus(){return {nativeAssembler:{active:assemblerJobs.size,queued:assemblerQueue.length,workerAvailable:!!artworkWorkerPath()},libraryScan:{...libraryMotionReport,running:!!libraryMotionJob},playback:[...officialPlayback.values()],libraryIndex:{count:libraryRows.size,source:libraryOrigin,error:libraryError,loading:!!libraryJob},enabled:!!settings.appleMotionFallback,clientAvailable:typeof globalThis.CiderApp?.v3==='function',pending:officialInflight.size,queued:officialQueue.size,localEnabled:!!settings.localMotionEnabled,available:[...officialCache].filter(([,v])=>v.url).length,lookups:[...officialCache].map(([key,v])=>({key,state:v.state,error:v.error??null}))};}
-
+// Reuse the HLS implementation bundled with the inspected Cider frontend.
+// A missing/changed module or unsupported codec leaves the static image visible.
 let hlsModulePromise;
 function hlsModulePath(doc=globalThis.document,perf=globalThis.performance){const origin=doc?.location?.origin;if(!origin)return null;const sources=[...(perf?.getEntriesByType?.('resource')??[]).map(r=>r.name),...Array.from(doc.querySelectorAll?.('link[rel="modulepreload"][href],script[src]')??[]).map(x=>x.href||x.src)];for(const raw of sources){try{const u=new URL(raw,origin);if(u.origin===origin&&/^\/assets\/hls\.js-[\w-]+\.js$/.test(u.pathname))return u.href;}catch{}}return null;}
 function hlsImportFromSource(source,base){const match=String(source).match(/['"](?:\.\/|\/assets\/)(hls\.js-[\w-]+\.js)['"]/);return match?new URL('/assets/'+match[1],base).href:null;}
@@ -465,6 +483,8 @@ function selectHlsLevel(levels,width,mediaSource=globalThis.MediaSource){const s
 
 function hlsURL(url){try{return /\.m3u8$/i.test(new URL(url).pathname);}catch{return false;}}
 
+// Native Cider artwork assembler (verified protocol in animatedArtwork.worker-CstisYBC.js).
+// Bounded queue, cancellable on offscreen/unmount. No audio, no DRM handling, no persistent downloads.
 function artworkWorkerPath(doc=globalThis.document,perf=globalThis.performance){const origin=doc?.location?.origin;if(!origin)return null;const sources=[...(perf?.getEntriesByType?.('resource')??[]).map(r=>r.name),...Array.from(doc.querySelectorAll?.('script[src]')??[]).map(e=>e.src)];for(const raw of sources){try{const u=new URL(raw,origin);if(u.origin!==origin)continue;if(/^\/assets\/animatedArtwork\.worker-[\w-]+\.js$/.test(u.pathname))return u.href;if(u.pathname==='/assets/bundle-DesuVZnu.js')return new URL('/assets/animatedArtwork.worker-CstisYBC.js',origin).href;}catch{}}return null;}
 let artworkWorker=null,artworkWorkerId=0;const assemblerQueue=[],assemblerJobs=new Map();
 function assemblePump(){if(!artworkWorker)return;while(assemblerJobs.size<3&&assemblerQueue.length){const j=assemblerQueue.shift();if(j.cancelled)continue;assemblerJobs.set(j.id,j);j.timer=setTimeout(()=>{if(!assemblerJobs.delete(j.id))return;try{artworkWorker?.postMessage({type:'cancel',id:j.id});}catch{}j.reject(Error('Native artwork assembler timeout'));assemblePump();},32000);try{artworkWorker.postMessage({type:'assemble',id:j.id,masterUrl:j.url,targetWidth:j.width,hevcAllowed:false});}catch(e){clearTimeout(j.timer);assemblerJobs.delete(j.id);j.reject(e);}}}
@@ -499,10 +519,13 @@ function directCardVideo(info){
  for(const v of info.card?.querySelectorAll('video')??[]){if(v.closest('[data-self-motion-overlay]'))continue;const u=localVideoURL(sourceOf(v));if(u&&!u.startsWith('blob:')&&!/\.m3u8(?:[?#]|$)/i.test(u))return u;}
  return null;
 }
-
+// Static native customization assets are kept separately from the existing motion IndexedDB.
 const STATIC_KEY=DB+'.static-artwork.v1';
 const staticIndex=new Map(),staticMounts=new Map(),staticFailed=new Map();
 const staticBlobPaths=new Map(),staticBlobJobs=new Map(),staticProbeReport=new Map();let staticProbeEpoch=0;
+
+
+
 
 function staticKeys(info){if(!info)return [];const a=aliasKey(info.album,info.artist);return [...new Set([...(info.keys??[]).filter(k=>typeof k==='string'&&k.startsWith('id:')), ...(a?[a]:[])])];}
 function staticAsset(value,base=globalThis.location?.href){const u=nativeAssetURL(typeof value==='string'?value:value?.url,base);if(!u)return null;return new URL(u).pathname;}
@@ -516,7 +539,7 @@ function artworkPropStatic(el,base){let c=el?.__vueParentComponent;for(let i=0;c
 function cardStatic(info,host,base=host?.ownerDocument?.location?.href??globalThis.location?.href){if(!info)return null;const registered=registryArtwork(info,600);if(registered?.still)return registered.still;for(const img of host?.querySelectorAll('img')??[]){const p=imageStatic(img,base)||artworkPropStatic(img,base);if(p)return p;}return artworkPropStatic(host,base)||resourceStatic(info.resource,base)||resourceStatic(info.libraryResource,base);}
 function observedStatic(doc=document,playing=trackInfo(),manualArtist=''){
  const out=[];const base=doc.location.href;
-
+ // A native image on a real album page is proof of its association, not a generic network request.
  for(const el of doc.querySelectorAll('.artwork[alt]')){
   if(el.closest('.player-modal,.immersive-layer,.immersive-artwork,[data-self-motion-overlay],[data-self-static-artwork],'+CARD_SELECTOR))continue;
   const header=albumHeader(el);
@@ -531,7 +554,7 @@ function observedStatic(doc=document,playing=trackInfo(),manualArtist=''){
   const images=[...el.querySelectorAll('img')];const path=images.map(img=>imageStatic(img,base)||artworkPropStatic(img,base)).find(Boolean)||artworkPropStatic(el,base)||resourceStatic(r,base)||resourceStatic(libraryMatch(info),base);
   if(path&&staticKeys(info).length)out.push({...info,path});
  }
-
+ // Now-playing album attributes are read only. Never change currentArtworkUrl or album names.
  if(playing?.album&&staticKeys(playing).length){const path=resourceStatic(playing.ar,base);if(path)out.push({...playing,path});}
  return out;
 }
@@ -541,7 +564,7 @@ function staticCardIdentity(info,host){
  const album=text(card.querySelector?.('.item-name .title-text .ellipsis')?.textContent)||text(card.querySelector?.('.item-name .title-text')?.textContent)||text(card.querySelector?.('.item-name')?.getAttribute?.('title'))||text(card.querySelector?.('.item-name')?.textContent);
  const artist=text(card.querySelector?.('.artistLink .title-text')?.getAttribute?.('title'))||text(card.querySelector?.('.artistLink .title-text')?.textContent)||text(card.querySelector?.('.artistLink')?.textContent).replace(/\s*·\s*\d{4}\s*$/,'').trim();
  if(!album)return info;
-
+ // A real conflicting artist must never be treated as missing metadata.
  return {...info,album,artist:artist||info.artist||''};
 }
 function staticChoice(info,host,learn=true){info=staticCardIdentity(info,host);if(!settings.localStaticArtwork||!info)return null;const registered=registryArtwork(info,600);if(registered?.still){return registered.stillPaths.find(p=>!(staticFailed.get(p)>Date.now()))??null;}const imported=b53StillChoice(info);if(imported)return imported;const direct=cardStatic(info,host);if(direct){if(staticFailed.get(direct)>Date.now())return null;if(learn&&settings.autoLearn)saveStatic(info,direct);return direct;}if(registered)return null;const p=staticRecordFor(info)?.path;return p&&!(staticFailed.get(p)>Date.now())?p:null;}
@@ -558,6 +581,13 @@ function syncStaticPreviews(playing,immersiveOpen){
  for(const host of staticMounts.keys())if(!targets.has(host))staticDetach(host);
  for(const [host,path] of targets)staticMount(host,path);
 }
+
+
+
+
+
+
+
 
 function staticArtworkStatus(){return {registry:registryDiagnostics(),libraryIndex:{count:libraryRows.size,source:libraryOrigin,error:libraryError},blobProbes:[...staticProbeReport.values()],pendingBlobProbes:staticBlobJobs.size,enabled:!!settings.localStaticArtwork,saved:[...new Set(staticIndex.values())].map(r=>({album:r.album,artist:r.artist,path:r.path})),active:staticMounts.size,ready:[...staticMounts.values()].filter(m=>m.img.dataset.ready==='true').length,observed:observedStatic().map(r=>({album:r.album,artist:r.artist,path:r.path})),albumImages:[...document.querySelectorAll('.artwork[alt] img')].filter(i=>!i.closest('[data-self-static-artwork],[data-self-motion-overlay]')).map(i=>({album:i.closest('.artwork[alt]')?.getAttribute('alt'),sourceType:(i.currentSrc||i.src||'').split(':')[0],asset:imageStatic(i,location.href),propAsset:artworkPropStatic(i,location.href),loaded:i.complete&&i.naturalWidth>0})),cards:previewHosts().map(host=>{const c=cardInfo(host);return {album:c?.album,artist:c?.artist,direct:cardStatic(c,host),cached:staticRecordFor(c)?.path??null,ready:staticMounts.get(host)?.img.dataset.ready==='true'};})};}
 
@@ -579,6 +609,7 @@ function previewDiagnostics(){
  return previewHosts().map(host=>{const c=cardInfo(host),m=mounts.get(host),sm=staticMounts.get(host),visibleNow=inViewport(host),cached=!!(settings.localMotionEnabled&&matchFor(c)),direct=!!(settings.localMotionEnabled&&directCardVideo(c)),official=!!officialCardVideo(c),immersive=[...document.querySelectorAll('.player-modal')].some(visible);return {layout:c?.layout,album:c?.album,artist:c?.artist,keys:c?.keys,visible:visibleNow,hasCachedMotion:cached,hasDirectMotion:direct||official,hasAppleMusicMotion:official,hasLocalStatic:!!(settings.localStaticArtwork&&(cardStatic(c,host)||staticRecordFor(c))),staticMounted:!!sm,staticReady:sm?.img.dataset.ready==='true',appleLookup:officialInflight.has(officialKey(c))?'loading':officialQueue.has(officialKey(c))?'queued':officialCache.get(officialKey(c))?.state??null,mounted:!!m,ready:m?.overlay.dataset.ready==='true',playing:!!m&&!m.video.paused&&!m.failed,reason:!settings.enabled||!settings.previews?'disabled':!visibleNow?'outside viewport':!c?.keys.length?'album identity missing':!cached&&!direct&&!official?(sm?.img.dataset.ready==='true'?'local static cover':'no cached or direct video; check existing-upload recovery'):m?.failed?'video decode failed':m?(m.video.paused?'playback paused':m.overlay.dataset.ready==='true'?'playing':'loading'):immersive?'Immersive View open':previewLimit()!==Infinity?'limit or pending mount':'pending mount'};});
 }
 
+
 function detach(el){const m=mounts.get(el);if(!m)return;mounts.delete(el);if(m.frame!==undefined)m.video.cancelVideoFrameCallback?.(m.frame);m.assembly?.cancel();m.assembly=null;m.hls?.destroy();m.video.pause();m.video.removeAttribute('src');m.video.load();if(m.assembledURL)URL.revokeObjectURL(m.assembledURL);m.overlay.remove();if(m.changedPosition&&el.style.position==='relative')el.style.position=m.oldPosition;}
 function mount(el,url,kind='immersive'){
  let m=mounts.get(el);if(m?.url===url&&m.kind===kind&&m.overlay.parentElement===el&&(!m.failed||!officialVideoURL(url)||Date.now()-(m.failedAt||0)<60000)){if(!m.failed&&!m.assembly&&m.video.readyState>=2&&m.video.paused&&!el.ownerDocument.hidden&&(!v5.smartPause||miniHostVisible(el))&&!v51MusicPaused())m.video.play().catch(()=>{});return m;}
@@ -591,7 +622,7 @@ video.addEventListener('loadeddata',frame);video.addEventListener('playing',fram
  video.addEventListener('error',()=>{if(mounts.get(el)!==m)return;if(m.assembledURL){URL.revokeObjectURL(m.assembledURL);m.assembledURL=null;noteMotion(m,'HLS fallback','Native MP4 decode failed');attachMotionHls(el,m);return;}m.failed=true;m.failedAt=Date.now();overlay.dataset.ready='false';lastError=kind+' video failed to decode: '+(video.error?.message||video.error?.code||'unknown');noteMotion(m,'failed',lastError);console.warn(PREFIX,lastError);});
  el.append(overlay);attachMotion(el,m);return m;
 }
-
+// Cosmetic fallback for Cider's native unknown-quality badge. Never changes playback stores.
 const AAC_FALLBACK_CLASS='self-motion-aac256-fallback';
 function playbackQualityStore(doc=globalThis.document,plugins=globalThis.__PLUGINSYS__){
  const apple=plugins?.Stores?.appleMusicStore;
@@ -617,7 +648,8 @@ function syncAacBadge(doc=globalThis.document,store=playbackQualityStore(doc),en
  }
  return count;
 }
-
+// Cider's tooltip is teleported into the document body. Only relabel its exact unknown-256 text.
+// This is an opt-in cosmetic assumption, not a codec detection or playback-store change.
 const aacTooltipOriginals=new Map();
 function syncAacTooltip(doc=globalThis.document,allowed=false){
  const label='High Quality (AAC 256kbps)';
@@ -638,6 +670,10 @@ function syncAacTooltip(doc=globalThis.document,allowed=false){
 }
 function aacBadgeStatus(){const p=playbackQualityStore()?.player;return {enabled:!!settings.aacBadgeFallback,storeAvailable:!!p,flavor:unref(p?.flavor)??null,bitrate:unref(p?.bitrate)??null,matched:document.querySelectorAll('.'+AAC_FALLBACK_CLASS).length,displayOnly:true};}
 
+
+// Cider 4.1 MiniPlayer is an about:blank PopoutWindow created in the main
+// renderer using window.open. Its Vue root shares the playback store with us.
+// Track only the exact Mini Player popout, never other application windows.
 const MINI_ROOT='[sfc-name="MiniPlayerLayout"]';
 const MINI_ART=MINI_ROOT+' .square-artwork .mp-artwork-crossfade,'+MINI_ROOT+' .compact-artwork .mp-artwork-crossfade';
 const MINI_STYLE='self-motion-mini-player-style';
@@ -655,15 +691,16 @@ function miniPlayerTargets(targets,url,local,docs=miniDocuments()){
 }
 function miniPlayerStatus(){const docs=miniDocuments();return {enabled:!!settings.miniPlayerMotion,popouts:miniWindows.size,hosts:docs.flatMap(d=>miniArtworkHosts(d).map(el=>{const m=mounts.get(el);return {layout:el.closest('.square-artwork')?'square':'compact',visible:miniHostVisible(el),mounted:!!m,ready:m?.overlay.dataset.ready==='true',playing:!!m&&!m.video.paused&&!m.failed};})),sourceAvailable:!!(settings.enabled&&trackInfo().keys.length&&((settings.localMotionEnabled&&(matchFor(trackInfo())||loaded?.blob||metadataVideo(trackInfo())))||officialTrackVideo(trackInfo())))};}
 function untrackMiniWindow(w){const state=miniWindows.get(w);if(!state)return;miniWindows.delete(w);state.observer?.disconnect();try{w.clearInterval(state.timer);w.removeEventListener('beforeunload',state.close);w.removeEventListener('resize',schedule);w.document.removeEventListener('visibilitychange',schedule);w.document.getElementById(MINI_STYLE)?.remove();}catch{}for(const el of [...mounts.keys()])if(el.ownerDocument===state.doc)detach(el);}
-function trackMiniWindow(w){if(!w||miniWindows.has(w))return;try{const state={doc:w.document,observer:null,timer:null,close:()=>untrackMiniWindow(w)};miniWindows.set(w,state);w.addEventListener('beforeunload',state.close,{once:true});w.addEventListener('resize',schedule);w.document.addEventListener('visibilitychange',schedule);
+function trackMiniWindow(w){if(!w||miniWindows.has(w))return;try{const state={doc:w.document,observer:null,timer:null,close:()=>untrackMiniWindow(w)};miniWindows.set(w,state);w.addEventListener('beforeunload',state.close,{once:true});w.addEventListener('resize',schedule);w.document.addEventListener('visibilitychange',schedule); // Popout timer keeps switching albums even when the main window is hidden.
  state.timer=w.setInterval(()=>{if(active&&document.hidden)tick();else if(active)schedule();},550);schedule();}catch{untrackMiniWindow(w);}}
 function installMiniWindowHook(){if(miniOpenWrapper||typeof window.open!=='function')return;miniOpenOriginal=window.open;const original=miniOpenOriginal;miniOpenWrapper=function(...args){const result=Reflect.apply(original,this,args);if(active&&result&&isMiniPlayerOpenURL(args[0]))trackMiniWindow(result);return result;};try{window.open=miniOpenWrapper;}catch{miniOpenWrapper=null;miniOpenOriginal=null;}}
 function removeMiniWindowHook(){if(window.open===miniOpenWrapper&&miniOpenOriginal)window.open=miniOpenOriginal;miniOpenOriginal=null;miniOpenWrapper=null;for(const w of [...miniWindows.keys()])untrackMiniWindow(w);document.getElementById(MINI_STYLE)?.remove();}
 
+// Source toggles affect artwork only, not playback or music videos. Native video elements are restored on disable/teardown.
 const hiddenNativeMotion=new Map();
 function nativeMotionKind(v,info){
  const raw=sourceOf(v)||'';if(nativeAssetURL(raw))return 'local';if(officialVideoURL(raw))return 'apple';
-
+ // HLS uses a blob URL. Resolve the actual source from the artwork component if exposed.
  for(let c=v.__vueParentComponent,i=0;c&&i<6;i++,c=c.parent){for(const value of [c.props?.url,c.props?.video]){const u=unref(value);if(typeof u!=='string')continue;if(nativeAssetURL(u))return 'local';if(officialVideoURL(u))return 'apple';}}
  if(typeof raw==='string'&&raw.startsWith('blob:')&&info){const local=metadataVideo(info),apple=officialTrackVideo(info,false,true);if(local&&!apple)return 'local';if(apple&&!local)return 'apple';}
  return 'unknown';
@@ -676,7 +713,8 @@ function syncNativeMotion(info){
  for(const [v,old] of hiddenNativeMotion)if(!seen.has(v)){if(v.style.display==='none')v.style.display=old;hiddenNativeMotion.delete(v);}
 }
 
-function tick(){if(!active||(document.hidden&&!miniWindows.size))return;try{b53BoldTick();
+
+function tick(){if(!active||(document.hidden&&!miniWindows.size))return;try{syncFullAlbumBackground();b53BoldTick();
  const aacCount=syncAacBadge();syncAacTooltip(document,aacCount>0);
  const info=trackInfo();rememberIdentityHint(info);if(settings.enabled&&settings.localStaticArtwork&&libraryLoadedAt)resolveUnindexedStillRecords().catch(()=>{});if(settings.enabled&&(settings.appleMotionFallback||settings.localStaticArtwork||settings.localMotionEnabled)&&(!libraryLoadedAt||Date.now()-libraryLoadedAt>120000))loadLibraryIndex().catch(()=>{});if(settings.enabled&&settings.appleMotionFallback&&(!libraryMotionScannedAt||Date.now()-libraryMotionScannedAt>180000))scanLibraryMotion().catch(()=>{});if(settings.enabled&&settings.localMotionEnabled&&settings.autoLearn&&!document.hidden){for(const c of candidates(info))if(c.customAsset&&!registryMotionURL(c)&&c.keys.length&&c.url&&(c.ready||/\.(?:mp4|webm)(?:[?#]|$)/i.test(c.url)))remember(c).catch(()=>{});}
 
@@ -684,12 +722,12 @@ function tick(){if(!active||(document.hidden&&!miniWindows.size))return;try{b53B
  if(settings.enabled&&settings.localMotionEnabled&&settings.autoLearn&&previewIndexLoaded&&!document.hidden&&!matchFor(info)){const direct=metadataVideo(info);if(direct)learnDirect(info,direct);}
  syncNativeMotion(info);const used=new Set(),targets=settings.enabled?previewTargets(used):new Map();
  const immersiveOpen=[...document.querySelectorAll('.player-modal')].some(visible);
-
+ // No invisible library previews behind a full-screen immersive player.
  if(immersiveOpen)targets.clear();
  if(url&&!document.hidden){for(const el of document.querySelectorAll('.immersive-artwork'))if(visible(el)&&!el.parentElement?.closest('.immersive-artwork')){const native=[...el.querySelectorAll('video')].some(v=>!v.closest('[data-self-motion-overlay]')&&v.readyState>=2&&!v.paused&&!hiddenNativeMotion.has(v));if(local||!native)targets.set(el,{url,kind:'immersive'});}
  }
  miniPlayerTargets(targets,url,!!local);
-
+ // Only the native Cider background receives a representative still; never mount a video behind the app.
  const registered=registryArtwork(info,1080);const registeredPoster=(settings.localMotionEnabled&&registered?.motion?registered.poster:null)||(settings.localStaticArtwork?registered?.still:null);const officialPoster=!local&&url&&settings.appleMotionFallback?officialPosters.get(catalogAlbumId(enrichAlbum(info))):null;nativeBackground(info,local,registeredPoster?new URL(registeredPoster,location.href).href:officialPoster||null);
  for(const el of mounts.keys())if(!targets.has(el))detach(el);
  syncStaticPreviews(info,immersiveOpen);
@@ -697,20 +735,28 @@ function tick(){if(!active||(document.hidden&&!miniWindows.size))return;try{b53B
  for(const [k,u] of previewURLs)if(![...mounts.values()].some(m=>m.url===u)){URL.revokeObjectURL(u);previewURLs.delete(k);}
  }catch(e){lastError=String(e?.message||e);console.warn(PREFIX,lastError);}}
 function schedule(){if(!active||scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;tick();});}
-function installStyle(){style=document.createElement('style');style.textContent=`[data-self-static-host]{position:relative!important}[data-self-static-artwork]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;pointer-events:none!important;z-index:2!important;opacity:0;border-radius:inherit;display:block!important}[data-self-static-artwork][data-ready="true"]{opacity:1;background:var(--artworkPlaceholder,transparent)}[data-self-motion-overlay]{position:absolute!important;inset:0!important;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit;opacity:0;background:#000;transition:opacity .15s ease}[data-self-motion-overlay][data-ready="true"]{opacity:1}[data-self-motion-overlay]>video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;display:block!important;pointer-events:none}[data-self-motion-overlay][data-kind="preview"]{z-index:3!important;transition:opacity .15s ease;border-radius:inherit}.self-motion-dialog{color:inherit;background:var(--q-dark,#242424);border:1px solid #8886;border-radius:12px;padding:20px;max-width:min(660px,90vw);max-height:85vh;overflow:auto}.self-motion-dialog button{background:#8883;color:inherit;border:1px solid #8885;border-radius:6px;padding:7px 10px;cursor:pointer;margin:4px}.self-motion-dialog label{display:block;margin:10px 0}.self-motion-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere} .quality-badge.self-motion-aac256-fallback{font-size:0!important;line-height:0!important;padding:0!important;width:22px!important;height:18px!important;opacity:1!important;display:inline-grid!important;place-items:center!important}.quality-badge.self-motion-aac256-fallback::after{content:"";display:block;width:22px;height:18px;background:url('/cider-assets/aac-256.svg') center/contain no-repeat;grid-area:1/1;pointer-events:none}body.body--light .quality-badge.self-motion-aac256-fallback::after{filter:invert(1)}body.body--light .player-modal .quality-badge.self-motion-aac256-fallback::after{filter:none}.c-metadata.badges-glass .quality-badge.self-motion-aac256-fallback{width:auto!important;padding:0 3px!important}.c-metadata.badges-glass .quality-badge.self-motion-aac256-fallback::after{width:20px;height:16px}`;(document.head||document.documentElement).append(style);}
-async function status(){const info=trackInfo(),records=await all().catch(()=>[]);return {enabled:settings.enabled,autoLearn:settings.autoLearn,nowPlaying:{artist:info.artist,album:info.album,keys:info.keys},observed:candidates(info).map(c=>({artist:c.artist,album:c.album,hasVideoElement:!!c.video,hasLocalVideo:!!c.customAsset,sourceProtocol:c.protocol,hasSrcObject:c.hasSrcObject,ready:c.ready,vid:c.vid,keys:c.keys})),saved:[...new Map(records.map(r=>[r.keys?.[0],{album:r.album,artist:r.artist,bytes:r.blob?.size}])).values()],version:"5.5.0",staticArtwork:staticArtworkStatus(),appleMotion:appleMotionStatus(),miniPlayer:miniPlayerStatus(),aacBadge:aacBadgeStatus(),previewsEnabled:settings.previews,backgroundEnabled:settings.nativeAppBackground,nativeAppBackground:{enabled:settings.nativeAppBackground,targets:backgroundTargets().length,active:!!nativeOwner,mode:'native Cider renderer / artwork frame',modes:backgroundModes(),fields:nativeOwner?[...nativeOwner.fields.keys()]:[],meshActive:!!nativeOwner?.mesh,meshError:nativeMeshError,immersiveEnabled:settings.nativeImmersiveBackground,pending:!!nativeJob,error:nativeFailure},previewIndexLoaded,previewLimit:settings.previewLimit,activePreviews:[...mounts.values()].filter(m=>m.kind==="preview").length,activeImmersiveRegions:[...mounts.values()].filter(m=>m.kind==="immersive").length,activeBackgrounds:nativeOwner?1:0,readyPreviews:[...mounts.values()].filter(m=>m.kind==="preview"&&m.overlay.dataset.ready==="true").length,previewCards:previewDiagnostics(),renderedAlbumCards:document.querySelectorAll(CARD_SELECTOR).length,sourceAvailable:!!((settings.localMotionEnabled&&(matchFor(info)?.blob||loaded?.blob||metadataVideo(info)))||officialTrackVideo(info)),lastSaved,lastError};}
+function installStyle(){style=document.createElement('style');style.textContent=`${albumBackdropCSS}[data-self-static-host]{position:relative!important}[data-self-static-artwork]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;pointer-events:none!important;z-index:2!important;opacity:0;border-radius:inherit;display:block!important}[data-self-static-artwork][data-ready="true"]{opacity:1;background:var(--artworkPlaceholder,transparent)}[data-self-motion-overlay]{position:absolute!important;inset:0!important;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit;opacity:0;background:#000;transition:opacity .15s ease}[data-self-motion-overlay][data-ready="true"]{opacity:1}[data-self-motion-overlay]>video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;display:block!important;pointer-events:none}[data-self-motion-overlay][data-kind="preview"]{z-index:3!important;transition:opacity .15s ease;border-radius:inherit}.self-motion-dialog{color:inherit;background:var(--q-dark,#242424);border:1px solid #8886;border-radius:12px;padding:20px;max-width:min(660px,90vw);max-height:85vh;overflow:auto}.self-motion-dialog button{background:#8883;color:inherit;border:1px solid #8885;border-radius:6px;padding:7px 10px;cursor:pointer;margin:4px}.self-motion-dialog label{display:block;margin:10px 0}.self-motion-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere} .quality-badge.self-motion-aac256-fallback{font-size:0!important;line-height:0!important;padding:0!important;width:22px!important;height:18px!important;opacity:1!important;display:inline-grid!important;place-items:center!important}.quality-badge.self-motion-aac256-fallback::after{content:"";display:block;width:22px;height:18px;background:url('/cider-assets/aac-256.svg') center/contain no-repeat;grid-area:1/1;pointer-events:none}body.body--light .quality-badge.self-motion-aac256-fallback::after{filter:invert(1)}body.body--light .player-modal .quality-badge.self-motion-aac256-fallback::after{filter:none}.c-metadata.badges-glass .quality-badge.self-motion-aac256-fallback{width:auto!important;padding:0 3px!important}.c-metadata.badges-glass .quality-badge.self-motion-aac256-fallback::after{width:20px;height:16px}`;(document.head||document.documentElement).append(style);}
+async function status(){const info=trackInfo(),records=await all().catch(()=>[]);return {enabled:settings.enabled,autoLearn:settings.autoLearn,nowPlaying:{artist:info.artist,album:info.album,keys:info.keys},observed:candidates(info).map(c=>({artist:c.artist,album:c.album,hasVideoElement:!!c.video,hasLocalVideo:!!c.customAsset,sourceProtocol:c.protocol,hasSrcObject:c.hasSrcObject,ready:c.ready,vid:c.vid,keys:c.keys})),saved:[...new Map(records.map(r=>[r.keys?.[0],{album:r.album,artist:r.artist,bytes:r.blob?.size}])).values()],version:"5.6.0",staticArtwork:staticArtworkStatus(),appleMotion:appleMotionStatus(),miniPlayer:miniPlayerStatus(),aacBadge:aacBadgeStatus(),previewsEnabled:settings.previews,backgroundEnabled:settings.nativeAppBackground,nativeAppBackground:{enabled:settings.nativeAppBackground,targets:backgroundTargets().length,active:!!nativeOwner,mode:'native Cider renderer / artwork frame',modes:backgroundModes(),fields:nativeOwner?[...nativeOwner.fields.keys()]:[],meshActive:!!nativeOwner?.mesh,meshError:nativeMeshError,immersiveEnabled:settings.nativeImmersiveBackground,pending:!!nativeJob,error:nativeFailure},previewIndexLoaded,previewLimit:settings.previewLimit,activePreviews:[...mounts.values()].filter(m=>m.kind==="preview").length,activeImmersiveRegions:[...mounts.values()].filter(m=>m.kind==="immersive").length,activeBackgrounds:nativeOwner?1:0,readyPreviews:[...mounts.values()].filter(m=>m.kind==="preview"&&m.overlay.dataset.ready==="true").length,previewCards:previewDiagnostics(),renderedAlbumCards:document.querySelectorAll(CARD_SELECTOR).length,sourceAvailable:!!((settings.localMotionEnabled&&(matchFor(info)?.blob||loaded?.blob||metadataVideo(info)))||officialTrackVideo(info)),lastSaved,lastError};}
+
 
 function showSettings(){if(document.querySelector('.self-motion-dialog'))return;const dialog=document.createElement('dialog');dialog.className='self-motion-dialog';const root=document.createElement('div');dialog.append(root);const close=document.createElement('button');close.textContent='Close settings';close.className='sm5-close';close.onclick=()=>dialog.close();dialog.prepend(close);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);settingsPanel(root);dialog.style.cssText='width:min(900px,94vw);max-width:94vw;max-height:90vh;padding:0;box-sizing:border-box;overflow:auto;border-radius:16px;';dialog.showModal();}
+
+
 
 const SETTINGS_TAG='self-motion-art-settings';
 function registerSettings(){if(!customElements.get(SETTINGS_TAG))customElements.define(SETTINGS_TAG,class extends HTMLElement{connectedCallback(){settingsPanel(this);}});}
 
-function setup(){if(active)return;active=true;b53Load();v52Start();mergedSetup();startGhostFix();startLyricsCountdown();loadStatic();registerSettings();installStyle();installMiniWindowHook();const menu=globalThis.__PLUGINSYS__?.Components?.MainMenu; if(menu?.addMenuItem){const item={label:'Immersive Self-Uploaded Artwork',onClick:showSettings};const off=menu.addMenuItem(item);menuOff.push(typeof off==='function'?off:()=>menu.removeMenuItem?.(item));}
+function setup(){if(active)return;active=true;b53Load();v52Start();mergedSetup();startGhostFix();sm552DesktopStart();startLyricsCountdown();loadStatic();registerSettings();installStyle();installMiniWindowHook();const menu=globalThis.__PLUGINSYS__?.Components?.MainMenu; if(menu?.addMenuItem){const item={label:'Immersive Self-Uploaded Artwork',onClick:showSettings};const off=menu.addMenuItem(item);menuOff.push(typeof off==='function'?off:()=>menu.removeMenuItem?.(item));}
  const start=()=>{if(!active||observer||!document.body)return;observer=new MutationObserver(records=>{const sel='.artwork,.animated,.album-details,.immersive-artwork,.amac,.mediaitem-card,.ri-shelf-item,.rich-item-grid,.player-modal,.blurmap,.top-blurmap,.mobile-shell-top-blurmap,.blurmap-container,.c-tooltip,.c-tooltip__content';if(records.some(r=>{if(r.target.nodeType===1&&r.target.closest?.('[data-self-motion-overlay],[data-self-static-artwork]'))return false;if(r.type==='attributes')return !!r.target.closest?.(sel);if(r.target.closest?.('.c-tooltip__content'))return true;return [...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches?.(sel)||n.querySelector?.(sel)));}))schedule();});observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src','alt','vid','data-item-id','title']});schedule();};
- if(document.body)start();else document.addEventListener('DOMContentLoaded',start,{once:true});timer=setInterval(tick,850);document.addEventListener('scroll',schedule,{capture:true,passive:true});window.addEventListener('resize',schedule);document.addEventListener('visibilitychange',schedule);reloadPreviewIndex();window.addEventListener('pagehide',teardown,{once:true});window.__SELF_MOTION_ART__={uploadedSoundFor:()=>undefined,watchUploadedSound:()=>()=>{},uploadedSoundTitleCandidate:()=>false,uploadedSoundTitleTarget:()=>null,uploadedSoundLoadTrack:async()=>null,renderSoundMeters:()=>{},lyricsRecoveryEnabled:()=>active&&settings.enabled,refresh,showSettings,status:()=>({version:'5.5.1',active,lastError})};console.info(PREFIX,'Ready v5.5.1; Mini Player + album previews + native backgrounds in both views; Apple Music fallback; no video background overlay.');tick();}
-function teardown(){b53BoldClear();b53Stop();v52Stop();for(const doc of miniDocuments())for(const k of ["intensity","blur","glow","speed"])doc.documentElement?.style.removeProperty("--sm51-edm-"+k);mergedTeardown();window.__persistentGhostFix?.stop();window.__lyricsCountdown?.stop();restoreV5Media();clearLocalPosterJobs();localPosterCache.clear();orphanStillEpoch++;orphanStillJob=null;orphanStillAlbums.clear();orphanStillAttempts.clear();for(const el of [...mounts.keys()])detach(el);stopAssembler();officialPosters.clear();libraryMotionEpoch++;libraryMotionJob=null;libraryMotionScannedAt=0;libraryMotionIds.clear();officialPlayback.clear();libraryEpoch++;libraryJob=null;libraryLoadedAt=0;libraryRows.clear();libraryNames.clear();staticProbeEpoch++;staticBlobJobs.clear();staticBlobPaths.clear();staticProbeReport.clear();restoreNativeMotion();officialQueue.clear();clearTimeout(officialRetryTimer);officialRetryTimer=null;syncAacTooltip(globalThis.document,false);syncAacBadge(globalThis.document,null,false);active=false;for(const el of [...staticMounts.keys()])staticDetach(el);staticIndex.clear();staticFailed.clear();staticRenderErrors.clear();removeMiniWindowHook();stopNative();nativePoster=null;nativeFailedKey='';generation++;previewRevision++;previewIndexLoaded=false;previewIndex.clear();previewAliases.clear();clearInterval(timer);document.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);observer?.disconnect();observer=null;document.removeEventListener('visibilitychange',schedule);window.removeEventListener('pagehide',teardown);for(const el of [...mounts.keys()])detach(el);mediaURL(null);for(const u of previewURLs.values())URL.revokeObjectURL(u);previewURLs.clear();for(const off of menuOff.splice(0))try{off();}catch{}style?.remove();document.querySelector('.self-motion-dialog')?.close();delete window.__SELF_MOTION_ART__;}
-export default {name:'Immersive Self-Uploaded Artwork',identifier:ID,ce_prefix:'self-motion-art',version:'5.5.1',author:'Local',description:'Artwork, Custom EDM, lyrics countdown and targeted Cider fixes',pluginKitVersion:4,SettingsElement:SETTINGS_TAG,setup,teardown};
+ if(document.body)start();else document.addEventListener('DOMContentLoaded',start,{once:true});timer=setInterval(tick,850);document.addEventListener('scroll',schedule,{capture:true,passive:true});window.addEventListener('resize',schedule);document.addEventListener('visibilitychange',schedule);reloadPreviewIndex();window.addEventListener('pagehide',teardown,{once:true});window.__SELF_MOTION_ART__={uploadedSoundFor:()=>undefined,watchUploadedSound:()=>()=>{},uploadedSoundTitleCandidate:()=>false,uploadedSoundTitleTarget:()=>null,uploadedSoundLoadTrack:async()=>null,renderSoundMeters:()=>{},lyricsRecoveryEnabled:()=>active&&settings.enabled,refresh,showSettings,status:()=>({version:'5.6.0',active,lastError,albumBackground:fullAlbumBackgroundStatus()})};console.info(PREFIX,'Ready v5.6.0; Mini Player + album previews + native backgrounds in both views; Apple Music fallback; no video background overlay.');tick();}
+function teardown(){clearAlbumBackground();b53BoldClear();b53Stop();v52Stop();for(const doc of miniDocuments())for(const k of ["intensity","blur","glow","speed"])doc.documentElement?.style.removeProperty("--sm51-edm-"+k);mergedTeardown();window.__persistentGhostFix?.stop();window.__lyricsCountdown?.stop();sm552DesktopStop();restoreV5Media();clearLocalPosterJobs();localPosterCache.clear();orphanStillEpoch++;orphanStillJob=null;orphanStillAlbums.clear();orphanStillAttempts.clear();for(const el of [...mounts.keys()])detach(el);stopAssembler();officialPosters.clear();libraryMotionEpoch++;libraryMotionJob=null;libraryMotionScannedAt=0;libraryMotionIds.clear();officialPlayback.clear();libraryEpoch++;libraryJob=null;libraryLoadedAt=0;libraryRows.clear();libraryNames.clear();staticProbeEpoch++;staticBlobJobs.clear();staticBlobPaths.clear();staticProbeReport.clear();restoreNativeMotion();officialQueue.clear();clearTimeout(officialRetryTimer);officialRetryTimer=null;syncAacTooltip(globalThis.document,false);syncAacBadge(globalThis.document,null,false);active=false;for(const el of [...staticMounts.keys()])staticDetach(el);staticIndex.clear();staticFailed.clear();staticRenderErrors.clear();removeMiniWindowHook();stopNative();nativePoster=null;nativeFailedKey='';generation++;previewRevision++;previewIndexLoaded=false;previewIndex.clear();previewAliases.clear();clearInterval(timer);document.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);observer?.disconnect();observer=null;document.removeEventListener('visibilitychange',schedule);window.removeEventListener('pagehide',teardown);for(const el of [...mounts.keys()])detach(el);mediaURL(null);for(const u of previewURLs.values())URL.revokeObjectURL(u);previewURLs.clear();for(const off of menuOff.splice(0))try{off();}catch{}style?.remove();document.querySelector('.self-motion-dialog')?.close();delete window.__SELF_MOTION_ART__;}
+export default {name:'Immersive Self-Uploaded Artwork',identifier:ID,ce_prefix:'self-motion-art',version:'5.6.0',author:'Local',description:'Artwork, Custom EDM, lyrics countdown and targeted Cider fixes',pluginKitVersion:4,SettingsElement:SETTINGS_TAG,setup,teardown};
 
+
+
+
+
+// BEGIN CIDER GHOST ALBUM FIX
 function startGhostFix(){
   window.__ghostShift?.stop();
   window.__ghostGridFix?.stop();
@@ -850,17 +896,21 @@ function startGhostFix(){
   update();
   console.log("[Ghost Album Fix] Loaded");
 }
+// END CIDER GHOST ALBUM FIX
+
+
 
 function startLyricsCountdown(){
- window.__lyricsCountdown?.stop();const key="cider.lyricsCountdown",sel=".clp-countdown-ext";const labels=new Map();
- function clear(){for(const label of labels.values())label.remove();labels.clear();document.querySelectorAll(sel).forEach(e=>e.remove());}
+ window.__lyricsCountdown?.stop();const key="cider.lyricsCountdown",sel=".clp-countdown-ext";const labels=new Map(); const syncs=new Map(),syncStyle=document.createElement("style"); syncStyle.textContent=`:is(.clp-main,.lyric-text):has(>.clp-countdown-ext[data-sm557-sync]){display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important} :is(.clp-main,.lyric-text):has(>.clp-countdown-ext[data-sm557-sync])>:is(.clp-dots,.lyric-dots){margin-inline:0!important;flex:none!important} .clp-countdown-ext[data-sm557-sync]{position:relative!important;left:auto!important;top:auto!important;display:inline-block!important;align-self:center!important;flex:0 0 5ch!important;inline-size:5ch!important;line-height:1!important;white-space:nowrap!important;letter-spacing:normal!important;text-align:left!important;font-variant-numeric:tabular-nums!important;transform-origin:left center!important;margin-inline-start:var(--sm557-gap,8px)!important;font-size:max(var(--sm557-size,15px),.3em)!important}`; (document.head||document.documentElement).append(syncStyle); function unbindImmersive(dots){const previous=syncs.get(dots);if(previous){previous.observer.disconnect();syncs.delete(dots)}} function syncImmersive(dots,label,cfg){ label.setAttribute("data-sm557-sync","");label.style.setProperty("--sm557-gap",cfg.gap+"px");label.style.setProperty("--sm557-size",cfg.size+"px"); const prior=syncs.get(dots);if(prior?.label===label)return;if(prior)unbindImmersive(dots); const apply=()=>{const t=dots.style.transform||"none",o=dots.style.opacity||"1";if(label.style.transform!==t)label.style.transform=t;if(label.style.opacity!==o)label.style.opacity=o}; const observer=new MutationObserver(apply);observer.observe(dots,{attributes:true,attributeFilter:["style"]});syncs.set(dots,{label,observer});apply(); } function resetImmersive(dots,label){if(!label.hasAttribute("data-sm557-sync"))return;unbindImmersive(dots);label.removeAttribute("data-sm557-sync");label.style.removeProperty("--sm557-gap");label.style.removeProperty("--sm557-size");label.style.opacity=".9"}
+ function clear(){for(const dots of syncs.keys())unbindImmersive(dots);for(const label of labels.values())label.remove();labels.clear();document.querySelectorAll(sel).forEach(e=>e.remove());}
  function time(){const stores=window.__PLUGINSYS__?.Stores;const f=stores?.playbackFacadeStore;for(const player of [f?.player,f,stores?.appleMusicStore]){for(const t of [player?.currentPlaybackTime,player?.currentTime,player?.time?.currentTime,player?.playbackTime]){const n=typeof t==="object"?t?.value:t;if(typeof n==="number"&&Number.isFinite(n)&&n>=0)return n;}}return NaN;}
- function fallback(dots){const line=dots.closest('.clp-interlude[data-clp-start]');if(!line)return 0;const now=time(),start=Number(line.dataset.clpStart);if(!Number.isFinite(now)||!Number.isFinite(start)||now<start)return 0;let scope=line.parentElement,lines=[];for(let i=0;scope&&i<5;i++,scope=scope.parentElement){lines=[...scope.querySelectorAll('.clp-line[data-clp-start]:not(.clp-interlude)')];if(lines.length)break;}const next=Math.min(...lines.map(l=>Number(l.dataset.clpStart)).filter(t=>Number.isFinite(t)&&t>start));return Number.isFinite(next)&&now<next?Math.ceil(next-now):0;}
- function update(){if(localStorage.getItem(key)==='false'){clear();return;}const wanted=new Set(),cfg=countdownConfig();for(const dots of document.querySelectorAll('.clp-dots,.lyric-dots[data-sm551-remaining]')){const native=dots.getAttribute('data-sm551-remaining');const seconds=native===null?fallback(dots):Number(native);if(!Number.isFinite(seconds)||seconds<=0||!dots.parentElement)continue;wanted.add(dots);let label=labels.get(dots);if(!label||!label.isConnected){label=document.createElement('span');label.className='clp-countdown-ext';label.setAttribute('aria-hidden','true');label.style.cssText='position:absolute;margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:inherit;opacity:.9;pointer-events:none;align-self:center;';dots.after(label);labels.set(dots,label);}label.style.fontSize=cfg.size+'px';const g=cfg.gap,dx=dots.offsetLeft,dy=dots.offsetTop,dw=dots.offsetWidth,dh=dots.offsetHeight;const positions={right:[dx+dw+g,dy+dh/2,'translateY(-50%)'],left:[dx-g,dy+dh/2,'translate(-100%,-50%)'],above:[dx+dw/2,dy-Math.max(0,g-3),'translate(-50%,-100%)'],below:[dx+dw/2,dy+dh+Math.max(0,g-3),'translateX(-50%)']};const pos=positions[cfg.position]||positions.right;label.style.left=pos[0]+'px';label.style.top=pos[1]+'px';label.style.transform=pos[2];const value=Math.ceil(seconds)+' s';if(label.textContent!==value)label.textContent=value;}
- for(const [dots,label] of labels)if(!wanted.has(dots)||!dots.isConnected){label.remove();labels.delete(dots);}}
- const timer=setInterval(()=>{try{update()}catch(e){console.debug('[Lyrics Countdown]',e)}},50);window.__lyricsCountdown={stop(){clearInterval(timer);clear();},status(){return{enabled:localStorage.getItem(key)!=='false',currentTime:time(),labels:labels.size};}};
+ function fallback(dots){const line=dots.closest('.clp-interlude[data-clp-start]');if(!line)return 0;const now=time(),start=Number(line.dataset.clpStart);if(!Number.isFinite(now)||!Number.isFinite(start)||now<start)return 0;const actual=sm555GapEnd(start);if(Number.isFinite(actual))return now<actual?Math.ceil(actual-now):0;let scope=line.parentElement,lines=[];for(let i=0;scope&&i<5;i++,scope=scope.parentElement){lines=[...scope.querySelectorAll('.clp-line[data-clp-start]:not(.clp-interlude)')];if(lines.length)break;}const next=Math.min(...lines.map(l=>Number(l.dataset.clpStart)).filter(t=>Number.isFinite(t)&&t>start));return Number.isFinite(next)&&now<next?Math.ceil(next-now):0;}
+ function update(){sm556DesktopTick();sm555FocusSettings();if(!sm555On(key)&&!sm555On(SM555_IMM_KEY)){clear();return;}const wanted=new Set(),cfg=countdownConfig();for(const dots of document.querySelectorAll('.clp-dots,.lyric-dots')){const immersive=sm555IsImmersive(dots);if(!sm555On(immersive?SM555_IMM_KEY:key))continue;const native=dots.getAttribute('data-sm551-remaining');const seconds=native===null?(dots.classList.contains('lyric-dots')?sm556ClassicRemaining(dots,time()):fallback(dots)):Number(native);if(!Number.isFinite(seconds)||seconds<=0||!dots.parentElement)continue;wanted.add(dots);let label=labels.get(dots);if(!label||!label.isConnected){label=document.createElement('span');label.className='clp-countdown-ext';label.setAttribute('aria-hidden','true');label.style.cssText='position:absolute;margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:inherit;opacity:.9;pointer-events:none;align-self:center;';dots.after(label);labels.set(dots,label);}if(immersive){syncImmersive(dots,label,cfg);const value=Math.ceil(seconds)+' s';if(label.textContent!==value)label.textContent=value;continue;}resetImmersive(dots,label);label.style.fontSize=cfg.size+'px';const g=cfg.gap,dx=dots.offsetLeft,dy=dots.offsetTop,dw=dots.offsetWidth,dh=dots.offsetHeight;const positions={right:[dx+dw+g,dy+dh/2,'translateY(-50%)'],left:[dx-g,dy+dh/2,'translate(-100%,-50%)'],above:[dx+dw/2,dy-Math.max(0,g-3),'translate(-50%,-100%)'],below:[dx+dw/2,dy+dh+Math.max(0,g-3),'translateX(-50%)']};const pos=positions[cfg.position]||positions.right;label.style.left=pos[0]+'px';label.style.top=pos[1]+'px';label.style.transform=pos[2];const value=Math.ceil(seconds)+' s';if(label.textContent!==value)label.textContent=value;}
+ for(const [dots,label] of labels)if(!wanted.has(dots)||!dots.isConnected){unbindImmersive(dots);label.remove();labels.delete(dots);}}
+ const timer=setInterval(()=>{try{update()}catch(e){console.debug('[Lyrics Countdown]',e)}},100);window.__lyricsCountdown={stop(){clearInterval(timer);clear();syncStyle.remove();document.querySelectorAll('[data-sm555-immersive-toggle]').forEach(e=>e.remove());},status(){return{immersiveEnabled:sm555On(SM555_IMM_KEY),enabled:localStorage.getItem(key)!=='false',currentTime:time(),labels:labels.size};}};
 }
 
+// Version 5.4.3: extension controls, profile editor and artwork policies.
 const V5_KEY=DB+'.v5', GHOST_KEY='local.immersive-motion-artwork.ghostAlbumsEnabled', COUNT_KEY='cider.lyricsCountdown.custom', PROFILES_KEY='cider.lyricsCountdown.profiles';
 const COUNT_DEFAULTS={size:15,opacity:90,color:'#ffffff',position:'right',format:'seconds',gap:8,glow:0,weight:'600',fade:0};
 function readJSON5(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v&&typeof v==='object'&&!Array.isArray(v)?v:fallback;}catch{return fallback;}}
@@ -881,6 +931,9 @@ function v5MediaTick(){if(!settings.enabled){restoreV5Media();return;}const want
 function profileFor(dots){return dots.closest('.player-modal,.immersive-layer,[sfc-name="ImmersiveSingLyrics"],[sfc-name="ImmersiveSingAlong"],.immersive-artwork')?'immersive':'sidebar';}
 function countdownConfig(){const old=readJSON5(COUNT_KEY,{});return {...COUNT_DEFAULTS,size:Math.max(8,Math.min(48,Number(old.size)||15)),gap:Math.max(0,Math.min(40,Number(old.gap??8)||0)),position:['right','left','above','below'].includes(old.position)?old.position:'right',color:'inherit',weight:'600',opacity:90,glow:0,fade:0,format:'seconds'};}
 
+
+
+// Opt-in: local video artwork uses a still only on library album cards.
 const localPosterCache=new Map(),localPosterJobs=new Map();
 function libraryAlbumHost(host){const card=host?.closest?.(CARD_SELECTOR);return !!card&&!card.closest('.player-modal,.immersive-layer,.mp-artwork-crossfade')&&!!(card.closest('.albums-q-page,.albums-page,[sfc-name="LibraryAlbums"]')||card.matches('.mediaitem-card[item-type="library-albums"]'));}
 function localLibrarySource(info,host){
@@ -901,6 +954,8 @@ function localLibraryPoster(info,host){
  job.promise.then(result=>{if(localPosterJobs.get(source.key)!==job||!active||!v5.localMotionStaticLibrary)return;localPosterCache.set(source.key,{poster:result.poster});while(localPosterCache.size>64)localPosterCache.delete(localPosterCache.keys().next().value);}).catch(()=>{if(localPosterJobs.get(source.key)===job){localPosterCache.set(source.key,{retryAt:Date.now()+300000});while(localPosterCache.size>64)localPosterCache.delete(localPosterCache.keys().next().value);}}).finally(()=>{if(owned)URL.revokeObjectURL(owned);if(localPosterJobs.get(source.key)===job)localPosterJobs.delete(source.key);schedule();});return null;
 }
 
+
+// Integrated modules: same storage keys as the former standalone plugins.
 const MERGE_EDM='local.custom-edm.enabled',MERGE_METEORA='local.meteora-artwork-fix.enabled',MERGE_VIEWPORT='local.viewport-menus.enabled';
 const mergedErrors={};
 const mergedEnabled=k=>{try{return localStorage.getItem(k)!=='false';}catch{return true;}};
@@ -922,7 +977,7 @@ function write(k,v) { try { if(v===null) localStorage.removeItem(k); else localS
 function tree() { return cfg.getRef(); }
 function documents() {
   const result = [document];
-
+  // Same-origin embedded documents only. No external window inspection.
   for(const frame of document.querySelectorAll('iframe')) {
     try { if(frame.contentDocument?.body) result.push(frame.contentDocument); } catch {}
   }
@@ -954,7 +1009,8 @@ function addStyle(doc) {
 [sfc-name="ImmersiveSingLyrics"][data-custom-edm-plugin="active"].lyricView.classic .lyric-line.has-syllables {text-shadow:0 0 var(--sm51-edm-glow,0px) currentColor;}`;
     (doc.head||doc.documentElement).append(node); styles.set(doc,node);
   }
-
+  // Put the stylesheet after Cider's dynamically appended default transitions.
+  // More-specific scoped selectors override those defaults without changing CSS values.
 }
 function clearRoot(root) {
   root.removeAttribute('data-custom-edm-plugin');
@@ -1031,7 +1087,7 @@ const module = {
     cfg=window.CiderApp?.config;
     if(typeof cfg?.getRef!=='function') throw new Error('Unsupported Cider config API');
     enabled=read(KEY)!=='false';
-
+    // Recover the prior engine if a previous session stopped unexpectedly.
     const recover=read(RECOVERY);
     if(recover && tree()?.lyrics?.singEngine==='classic') tree().lyrics.singEngine=recover;
     write(RECOVERY,null); repairLegacyStyle();
@@ -1055,33 +1111,42 @@ const module = {
 return {setup:()=>module.setup(),stop,status,setEnabled};
 })();
 const mergedMeteora=(()=>{
-
+/* Meteora Artwork Fix - local Cider plugin */
 let stopped=false, runtimeStarted=false; const runtimeObservers=[], runtimeCleanup=[]; let hideStyle=null;
 const trackObserver=fn=>{const o=new MutationObserver(fn);runtimeObservers.push(o);return o;};
 const BASE = "https://is1-ssl.mzstatic.com/image/thumb/";
 const OLD = "Music211/v4/fb/08/42/fb0842b6-da12-f856-2bc7-fe8029dc80c2/093624856634.jpg";
 const NEW = "Video126/v4/c0/fb/8a/c0fb8ae5-df9f-303a-d5f6-509426bda11d/Joba261dc7b-4039-4c7f-9093-26960f0a4aad-143978922-PreviewImage_preview_image_nonvideo_sdr-Time1675288840199.png";
 const NEW_URL = BASE + NEW + "/1000x1000bb.png";
-
+// 3:4 version of the same artwork (motionDetailTall preview frame) for tall boxes like the taskbar miniplayer
 const TALL = "Video116/v4/7a/ef/0e/7aef0e3a-7236-3f75-a64c-a61da5c52dd3/Job8099c899-4895-47d0-b145-3b531256018d-143978865-PreviewImage_preview_image_nonvideo_sdr-Time1675288771168.png";
 const TALL_URL = BASE + TALL + "/1200x1600bb.png";
-
+// for Windows (SMTC): exactly the same URL format Cider itself sends
+//   Artwork:     .../600x600sr.png
+//   HeroArtwork: .../840x1120SHT.AMTPPS01.jpeg?l=en-GB
 const WIN_SQ_URL = BASE + NEW + "/600x600sr.png";
-
+// whole square artwork letterboxed into 3:4 (mzstatic "bf" = fit + fill), nothing cropped
 const WIN_TALL_URL = BASE + NEW + "/840x1120bf.jpeg?l=en-GB";
-
+// Better 3:4 for the taskbar miniplayer: whole cover at the TOP, the rest filled with the cover's own
+// bottom-edge color (#010201), so there is no bar at the top.
+// The taskbar miniplayer only loads normal internet https links (data: and http://127.0.0.1 failed),
+// so the composite is made by the free image proxy wsrv.nl straight from Apple's image:
+//   fit=contain + a=top -> cover at the top, cbg -> fill color. Path ends ".jpeg" and query has
+//   "l=en-GB" like every HeroArtwork URL that the miniplayer accepted.
+// meteoraFixHero('proxy' | 'bf') switches it; 'bf' = Apple letterbox with black bars.
 const HERO_MODE_KEY = "meteoraFixHero";
 const heroMode = () => "bf";
 const heroUrl = () => WIN_TALL_URL;
-const TALL_RATIO = 1.15;
+const TALL_RATIO = 1.15; // height / width above this -> use the tall version
 const Bcol = { bgColor: "#010a09", textColor1: "#72d1ea", textColor2: "#13b7d4", textColor3: "#5ba9bd", textColor4: "#1094ab" };
 const KEY = "meteoraFixRefs";
 const LIMIT = 30;
 
+/* ---------- shared state ---------- */
 let debug = false;
 let refA = null, blobB = null, blobTall = null, extra = [];
-let playerBad = false;
-let sessionBad = null;
+let playerBad = false;      // decided from the player artwork in the DOM
+let sessionBad = null;      // decided from mediaSession (null = Cider does not use it)
 const mine = new Set(), seen = new Map();
 
 const log = (...a) => console.log("[meteora-fix]", ...a);
@@ -1113,6 +1178,10 @@ const distOf = async s => {
 const isBad = async s => (await distOf(s)) < LIMIT;
 const isTall = el => { try { const r = el.getBoundingClientRect(); return r.width > 0 && r.height / r.width > TALL_RATIO; } catch (e) { return false; } };
 const freshBlob = el => { const u = URL.createObjectURL(blobTall && el && isTall(el) ? blobTall : blobB); mine.add(u); return u; };
+
+/* ---------- 1) host hooks: run immediately, before Cider sends now-playing data ----------
+   Windows media flyout / Fluent Flyout / taskbar get artwork from the native side of Cider.
+   Two possible routes from the web part: navigator.mediaSession and chrome.webview.postMessage. */
 
 const patchArtworkList = list => (list || []).map(a => ({ ...a, src: hasOld(a.src) ? fixStr(a.src) : a.src }));
 
@@ -1167,6 +1236,10 @@ function hookMediaSession() {
   const wrappedDesc=Object.getOwnPropertyDescriptor(MediaSession.prototype,"metadata");runtimeCleanup.push(()=>{if(Object.getOwnPropertyDescriptor(MediaSession.prototype,"metadata")?.set===wrappedDesc?.set)Object.defineProperty(MediaSession.prototype,"metadata",desc);});
 }
 
+// Cider sends now-playing to Windows as
+// {"t":"ps.nowPlaying","v":"{\"Title\":..,\"Artwork\":\"<square>\",\"HeroArtwork\":\"<tall 840x1120 SHT>\",..}"}
+// Artwork     -> square  (Fluent Flyout / Windows media flyout)
+// HeroArtwork -> 3:4     (taskbar miniplayer)
 const HERO_KEY = /hero|tall/i;
 const ART_KEY = /art|image|thumb|cover/i;
 const replaceArtFields = obj => {
@@ -1182,16 +1255,16 @@ const replaceArtFields = obj => {
 };
 
 function patchNowPlaying(obj) {
-
+  // obj = parsed outer message; returns true if changed
   if (!obj || obj.t !== "ps.nowPlaying") return false;
   const raw = typeof obj.v === "string" ? obj.v : JSON.stringify(obj.v || {});
-
+  // the message itself contains the bad mzstatic path -> sure; otherwise only if the player shows the bad art AND it is Meteora
   const bad = hasOld(raw) || ((playerBad || sessionBad === true) && /meteora/i.test(raw));
   if (!bad) return false;
   let inner;
   try { inner = JSON.parse(raw); } catch (e) { return false; }
-  const n = replaceArtFields(inner);
-  inner = JSON.parse(fixStr(JSON.stringify(inner)));
+  const n = replaceArtFields(inner);                 // first by field (hero -> tall, artwork -> square)
+  inner = JSON.parse(fixStr(JSON.stringify(inner))); // then any leftover bad path
   obj.v = typeof obj.v === "string" ? JSON.stringify(inner) : inner;
   if (debug) log("nowPlaying artwork for Windows replaced (" + n + " field(s))");
   return true;
@@ -1223,6 +1296,7 @@ function hookWebViewHost() {
   }
 }
 
+/* ---------- 2) colors for plugins (Adaptive Colors reads --nowPlaying-*) ---------- */
 function syncColors() {
   const bad = sessionBad === null ? playerBad : (sessionBad || playerBad);
   if (!bad) return;
@@ -1234,6 +1308,7 @@ function syncColors() {
   });
 }
 
+/* ---------- 3) DOM: <img>, srcset and inline style url(...) (miniplayer etc.) ---------- */
 const URL_RE = /url\((['"]?)(.*?)\1\)/g;
 
 async function checkImg(img) {
@@ -1250,6 +1325,7 @@ async function checkImg(img) {
   else img.dataset.mfx = s;
 }
 
+// plain http(s) artwork urls (src, srcset, inline style) -> swap synchronously, before paint
 function quickFix(el) {
   for (const a of ["src", "srcset", "style"]) {
     const v = el.getAttribute(a);
@@ -1268,6 +1344,7 @@ function handleImg(img) {
   checkImg(img);
 }
 
+// blob: urls inside inline style (background-image, custom properties)
 async function checkStyle(el, retry = true) {
   const st = el.getAttribute("style");
   if (!st || !st.includes("blob:")) return;
@@ -1289,17 +1366,20 @@ function scan(root) {
   root.querySelectorAll("[style]").forEach(el => checkStyle(el));
 }
 
+/* ---------- start ---------- */
 async function start() {
   if (stopped || runtimeStarted || window.__meteoraFix) return;
   runtimeStarted=true;
   window.__meteoraFix = true;
 
+  // hide every blob <img> until checked -> the wrong one never paints
   const style = hideStyle = document.createElement("style");
   style.textContent = 'img[src^="blob:"]:not([data-mfx]):not(.square-artwork img):not([data-self-static-artwork]):not([data-self-motion-overlay] img){visibility:hidden !important}';
   (document.head || document.documentElement).appendChild(style);
 
   trackObserver(syncColors).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["style"] });
 
+  // url-based swaps work right away, no download needed
   trackObserver(recs => {
     for (const r of recs) {
       if (r.type === "attributes") quickFix(r.target);
@@ -1340,6 +1420,7 @@ async function start() {
     document.querySelectorAll("[style]").forEach(el => checkStyle(el));
   };
 
+  // Alt+Shift+click on any artwork = mark it as wrong (kept across restarts)
   const learnClick=async e => {
     if (!(e.altKey && e.shiftKey)) return;
     const q = "img[src^='blob:']";
@@ -1352,6 +1433,7 @@ async function start() {
   };
   document.addEventListener("click",learnClick,true);runtimeCleanup.push(()=>document.removeEventListener("click",learnClick,true));
 
+  // Console helpers
   window.meteoraFixReset = () => { extra = []; saveExtra(); log("learned references cleared, restart Cider"); };
 
   scan(document.body);
@@ -1375,6 +1457,7 @@ function boot() {
   else {document.addEventListener("DOMContentLoaded", start,{once:true});runtimeCleanup.push(()=>document.removeEventListener("DOMContentLoaded",start));}
 }
 
+
 const meta = {
   name: "Meteora Artwork Fix",
   identifier: "local.meteora-artwork-fix",
@@ -1392,6 +1475,8 @@ const meta = {
 
 const plugin = { ...meta, plugin: meta };
 
+
+
 function stop(){stopped=true;runtimeStarted=false;for(const o of runtimeObservers.splice(0))o.disconnect();for(const fn of runtimeCleanup.splice(0).reverse())try{fn();}catch{}hideStyle?.remove();hideStyle=null;window.__miniArtworkSwitch?.stop();delete window.__miniArtworkSwitch;delete window.__meteoraFix;delete window.__meteoraHooks;delete window.meteoraFixDebug;delete window.meteoraFixHero;delete window.meteoraFixReset;}
 function startModule(){boot();;(()=>{window.__miniArtworkSwitch?.stop();function sync(){let s=document.getElementById("cider-mini-toggle-off");if(document.querySelector(".square-artwork")&&localStorage.getItem("cider.miniArtworkFix")==="false"){if(!s){s=document.createElement("style");s.id="cider-mini-toggle-off";s.textContent=".square-artwork img[src^=\"blob:\"]:not([data-mfx]):not([data-self-static-artwork]):not([data-self-motion-overlay] img){visibility:hidden!important}";document.head.appendChild(s);}}else{s?.remove();}}const timer=setInterval(sync,500);window.addEventListener("storage",sync);window.__miniArtworkSwitch={stop(){clearInterval(timer);window.removeEventListener("storage",sync);document.getElementById("cider-mini-toggle-off")?.remove();}};sync();})();}
 return {start:startModule,stop,status:()=>({running:runtimeStarted,hero:heroMode(),learnedReferences:extra.length,referenceReady:!!refA}),hero:mode=>window.meteoraFixHero?.(mode),reset:()=>window.meteoraFixReset?.()};
@@ -1405,11 +1490,13 @@ function mergedEarly(){if(typeof window==='undefined'||typeof document==='undefi
 function mergedSetup(){mergedEarly();mergedTry('edm',()=>mergedEDM.setup());}
 function mergedTeardown(){mergedTry('edm',()=>mergedEDM.stop());if(mergedMeteoraStarted)mergedTry('meteora',()=>mergedMeteora.stop());mergedMeteoraStarted=false;if(mergedViewportStarted)mergedTry('viewport',()=>{if(viewportPrevious===null)sessionStorage.removeItem('viewport-ctx-menus');else sessionStorage.setItem('viewport-ctx-menus',viewportPrevious);});mergedViewportStarted=false;}
 
+
+
 function mergedSubgroup(parent,title,description){const box=document.createElement('div');box.className='sm5-subgroup';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');box.append(h);if(description){p.textContent=description;box.append(p);}parent.append(box);return box;}
 function mergedRestartNote(parent){let p=parent.querySelector('.sm5-restart');if(!p){p=document.createElement('p');p.className='sm5-restart';p.setAttribute('role','status');parent.append(p);}p.textContent='Saved — restart Cider to apply.';}
 function enhanceMergedSettings(root,groups,head,intro){
  head.textContent='Immersive Self-Uploaded Artwork';intro.textContent='Motion artwork, lyrics, player and interface — unified settings.';
- const header=document.createElement('div');header.className='sm5-header';const version=document.createElement('span');version.className='sm5-version';version.textContent='5.5.1';const label=document.createElement('div');label.append(head,intro);header.append(label,version);root.prepend(header);
+ const header=document.createElement('div');header.className='sm5-header';const version=document.createElement('span');version.className='sm5-version';version.textContent='5.6.0';const label=document.createElement('div');label.append(head,intro);header.append(label,version);root.prepend(header);
  const toolbar=document.createElement('div');toolbar.className='sm5-toolbar';const search=document.createElement('input');search.type='search';search.placeholder='Find a setting…';search.setAttribute('aria-label','Search plugin settings');const all=document.createElement('button');all.type='button';all.textContent='Expand all';const collapse=document.createElement('button');collapse.type='button';collapse.textContent='Collapse all';toolbar.append(search,all,collapse);header.after(toolbar);
  const uiKey=DB+'.settingsSections';const prefs=readJSON5(uiKey,{});const descriptions={'Artwork':'Sources, local covers & animation display','Lyrics':'Countdown, Custom EDM & provider fixes','Library fixes':'Ghost albums, alignment & song text','Interface':'Mini Player, AAC badge, Meteora & web menus','Backup & settings':'Manual backup and settings export'};
  const sections=Object.entries(groups).map(([name,body])=>{const d=body.parentElement,summary=d.querySelector('summary');const nameEl=document.createElement('span');nameEl.textContent=name;const desc=document.createElement('small');desc.textContent=descriptions[name]||'';const chevron=document.createElement('span');chevron.className='sm5-chevron';chevron.textContent='›';summary.replaceChildren(nameEl,desc,chevron);if(typeof prefs[name]==='boolean')d.open=prefs[name];d.addEventListener('toggle',()=>{if(!search.value.trim()){prefs[name]=d.open;try{localStorage.setItem(uiKey,JSON.stringify(prefs));}catch{}}});return {name,body,d};});
@@ -1421,18 +1508,24 @@ function enhanceMergedSettings(root,groups,head,intro){
 `;root.append(css);
 }
 
+// Preserve early host hooks, as in the original standalone modules.
 mergedEarly();
 
+
+// 5.1: optional artwork, lyrics and recovery tools. No playback rate or transition changes.
 function v51MusicPaused(){return false;}
 
 function v51Download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-const v51Keys=[GHOST_KEY,'cider.miniArtworkFix','cider.lyricsCountdown',COUNT_KEY,V5_KEY,DB+'.settings',MERGE_EDM,MERGE_METEORA,MERGE_VIEWPORT,'meteoraFixRefs',DB+'.settingsSections',DB+'.boldLibrary'];
+const v51Keys=["sm56.auto","sm56.tie","sm56.retry","sm56.desktop",SM552_DESKTOP_KEY,GHOST_KEY,'cider.miniArtworkFix','cider.lyricsCountdown',COUNT_KEY,V5_KEY,DB+'.settings',MERGE_EDM,MERGE_METEORA,MERGE_VIEWPORT,'meteoraFixRefs',DB+'.settingsSections',DB+'.boldLibrary'];
 function v51Snapshot(){return Object.fromEntries(v51Keys.map(k=>[k,localStorage.getItem(k)]));}
 function v51Restore(values,validateOnly=false){if(!values||typeof values!=='object')throw Error('Invalid settings');for(const k of v51Keys){if(!Object.hasOwn(values,k))continue;const v=values[k];if(v!==null&&(typeof v!=='string'||v.length>2e6))throw Error('Invalid setting: '+k);if(v!==null&&[COUNT_KEY,V5_KEY,DB+'.settings',DB+'.settingsSections','meteoraFixRefs'].includes(k))JSON.parse(v);}if(validateOnly)return;for(const k of v51Keys)if(Object.hasOwn(values,k)){const v=values[k];v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}}
 function v51Unique(rows){return [...new Map(rows.filter(r=>r.blob instanceof Blob).map(r=>[recordIdentity(r),r])).values()];}
 async function v51Backup(){const rows=v51Unique(await all());const encoder=new TextEncoder(),parts=[],metadata=[];let total=0;for(const r of rows){const {blob,...rest}=r;metadata.push({...rest,bytes:blob.size,mime:blob.type});parts.push(blob);total+=blob.size;}const manifest=encoder.encode(JSON.stringify({version:1,values:v51Snapshot(),records:metadata}));const size=new Uint8Array(4);new DataView(size.buffer).setUint32(0,manifest.length,true);v51Download(new Blob(['CIDER51\n',size,manifest,...parts],{type:'application/octet-stream'}),'cider-plugin-5.5.0-backup.ciderbackup');return {records:rows.length,bytes:total};}
 async function v51ImportBackup(file){if(!file||file.size<12)throw Error('Invalid file');const h=await file.slice(0,12).arrayBuffer();if(new TextDecoder().decode(h.slice(0,8))!=='CIDER51\n')throw Error('Invalid backup signature');const len=new DataView(h).getUint32(8,true);if(len<2||len>16e6||12+len>file.size)throw Error('Invalid manifest');const j=JSON.parse(await file.slice(12,12+len).text());if(j.version!==1||!Array.isArray(j.records)||j.records.length>10000)throw Error('Invalid records');let pos=12+len;const pending=[];for(const r of j.records){if(!Array.isArray(r.keys)||!r.keys.length||!r.keys.every(k=>typeof k==='string'&&k.length<1000&&/^(id:|name:|lpu:)/.test(k))||typeof r.album!=='string'||typeof r.artist!=='string'||!Number.isSafeInteger(r.bytes)||r.bytes<1||pos+r.bytes>file.size)throw Error('Invalid record');const {bytes,mime,...rest}=r;pending.push({...rest,blob:file.slice(pos,pos+bytes,typeof mime==='string'?mime:'video/mp4')});pos+=bytes;}if(pos!==file.size)throw Error('Unexpected trailing data');v51Restore(j.values,true);if(!confirm('Restore plugin settings and merge cached artwork? Existing records with the same keys will be replaced.'))return;await transact('readwrite',st=>{for(const r of pending)for(const k of r.keys)st.put(r,k);});v51Restore(j.values);alert('Restored. Restart Cider.');}
 
+
+
+// 5.2 additions: scoped, reversible changes; no modification of the host bundle.
 const v52Styles=new Map();let lyricRecoveryAt=0,v52Last=0,v52Error='',v52Click=null,v52Provider=null,v52MenuState='Open the native lyrics menu once to identify its trigger.',v52Observer=null,v52ProviderFrame=0;
 function v52NativeMenuProbe(){const pane=document.querySelector('.lyrics-platter-panel__surface');if(pane&&v52Click&&performance.now()-v52Click.at<1500&&v52Click.el.isConnected&&!pane.contains(v52Click.el)){v52Provider=v52Click.el;v52Click=null;}const el=v52Provider;if(!el){return;}if(!el.isConnected){v52MenuState='Native trigger unmounted by Cider. A host-renderer change is required.';return;}const cs=getComputedStyle(el);v52MenuState=cs.display==='none'||cs.visibility==='hidden'||el.hidden?'Native trigger mounted but hidden.':el.disabled||el.getAttribute('aria-disabled')==='true'?'Native trigger disabled by Cider.':'Native trigger mounted.';if(el.parentElement&&visible(el.parentElement)&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&el.getAttribute('aria-haspopup')&&!el.hidden){el.classList.toggle('sm52-native-lyrics-trigger',cs.display==='none'||cs.visibility==='hidden'||el.classList.contains('sm52-native-lyrics-trigger'));}else el.classList.remove('sm52-native-lyrics-trigger');}
 function v52ClickCapture(e){const el=e.target?.closest?.('button,[role="button"]');if(el&&!document.querySelector('.lyrics-platter-panel__surface')&&!el.closest('.sm5-settings')&&(/^(Apple Music|Community|Musixmatch|LRCLIB|Genius|Spotify|NetEase|Local|No lyrics|Lyrics)(?:\s|$)/i.test(el.textContent.trim())||el.getAttribute('aria-haspopup')==='menu'))v52Click={el,at:performance.now()};}
@@ -1453,6 +1546,7 @@ function b53RestoreBold(el,old){b54RestoreTypography(el,old);}
 function b53BoldClear(){for(const [el,old] of b53Bold)b53RestoreBold(el,old);b53Bold.clear();}
 function b53BoldTick(force=false){if(!b53BoldEnabled()){b53BoldClear();return;}if(!force&&Date.now()-b53BoldLast<900)return;b53BoldLast=Date.now();const targets=new Set();const counts={tracks:0,durations:0,albums:0};const add=(el,kind)=>{if(!el||targets.has(el)||el.closest('.sm5-settings,[data-self-motion-overlay],.player-modal,.clp-line')||!el.textContent.trim())return;targets.add(el);counts[kind]++;if(b53Bold.has(el))return;const snapshot=b54Typography(el,kind,{});if(Object.keys(snapshot).length)b53Bold.set(el,snapshot);};for(const row of document.querySelectorAll('.c-listitem[data-item-type="songs"],.c-listitem[data-item-type="library-songs"],.c-listitem[data-item-type="local-songs"],.ri-list-item:has(.time)')){const duration=row.querySelector('.time');const time=duration?.textContent.trim()??'';for(const e of row.querySelectorAll('.title-with-badges .title-text, .content .title-text'))if(e.closest('.c-listitem,.ri-list-item')===row){const leaves=[...e.querySelectorAll('span,div,a')].filter(x=>x.childElementCount===0&&x.textContent.trim()&&!x.closest('svg,[aria-hidden="true"],button,.title-badges,.title-edition'));if([...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())||!leaves.length)add(e,'tracks');for(const leaf of leaves)add(leaf,'tracks');}if(!duration||!/^(?:\d{1,2}:)?\d{1,3}:\d{2}$/.test(time))continue;const timeLeaves=[...duration.querySelectorAll('span,div')].filter(x=>x.childElementCount===0&&/^(?:\d{1,2}:)?\d{1,3}:\d{2}$/.test(x.textContent.trim()));if(timeLeaves.length)for(const leaf of timeLeaves)add(leaf,'durations');else add(duration,'durations');}for(const [el,old] of b53Bold)if(!targets.has(el)||!el.isConnected){b53RestoreBold(el,old);b53Bold.delete(el);}b53BoldCount=counts;}
 
+// Targeted, reversible song typography.
 function b54Typography(el,kind,old){const w=Number(getComputedStyle(el).fontWeight);if(Number.isFinite(w)&&w<600){old.value=el.style.getPropertyValue('font-weight');old.priority=el.style.getPropertyPriority('font-weight');old.applied='700';el.style.setProperty('font-weight','700','important');}return old;}
 function b54RestoreTypography(el,old){for(const [p,ap,v,pr] of [['font-weight','applied','value','priority'],['font-size','appliedSize','size','sizePriority'],['line-height','appliedLH','lh','lhPriority']])if(old[ap]&&el.style.getPropertyValue(p)===old[ap]&&el.style.getPropertyPriority(p)==='important'){if(old[v])el.style.setProperty(p,old[v],old[pr]);else el.style.removeProperty(p);}}
 function settingsPanel(root){
@@ -1466,9 +1560,9 @@ function settingsPanel(root){
   function storageToggle(parent,label,key){return check(parent,label,localStorage.getItem(key)!=='false',v=>localStorage.setItem(key,String(v)));}
   const gen=mergedSubgroup(art,'Artwork sources','Native uploads take priority. Official artwork is used when no local animation is available.');
   for(const [key,label] of [['enabled','Enable plugin artwork and library extensions'],['previews','Animate album previews'],['localMotionEnabled','Animate local / self-uploaded artwork'],['localStaticArtwork','Show local / self-uploaded static album covers'],['appleMotionFallback','Animate official Apple Music artwork'],['miniPlayerMotion','Animate artwork in Mini Player'],['nativeAppBackground','Use artwork for native app background'],['nativeImmersiveBackground','Use artwork for native Immersive background']])check(gen,label,settings[key],v=>{settings[key]=v;saveSettings();refresh();});
-  check(gen,'Show local animated artwork as static covers in library',v5.localMotionStaticLibrary,v=>{v5.localMotionStaticLibrary=v;saveV5();});
+check(gen,'Keep Immersive Background across album pages',settings.fullAlbumBackground!==false,v=>{settings.fullAlbumBackground=v;saveSettings();syncFullAlbumBackground();}); check(gen,'Show local animated artwork as static covers in library',v5.localMotionStaticLibrary,v=>{v5.localMotionStaticLibrary=v;saveV5();});
   const edm=mergedSubgroup(lyrics,'Custom EDM','Original classic-renderer animation style.');check(edm,'Enable Custom EDM',mergedEnabled(MERGE_EDM),v=>{mergedSet(MERGE_EDM,v);mergedTry('edmToggle',()=>mergedEDM.setEnabled(v));});
-  const count=mergedSubgroup(lyrics,'Instrumental countdown','Shows whole seconds next to instrumental dots.');storageToggle(count,'Show lyrics countdown','cider.lyricsCountdown');
+  const lsPanel=mergedSubgroup(lyrics,"Lyrics source priority","In Auto, prefer Apple Music word timing. Use Lyric Sources when it offers better timing.");for(const [k,label] of [["auto","Automatically switch lyrics sources"],["tie","Keep Apple Music when both sources are line by line"],["retry","Retry when lyrics are missing"],["desktop","Use Lyric Sources timing on desktop"]])check(lsPanel,label,sm555On("sm56."+k),v=>{localStorage.setItem("sm56."+k,String(v));sm559Job="";sm559Seen="";window.__CLS52__?.applyPriority?.();sm552DesktopReplay()});const count=mergedSubgroup(lyrics,'Instrumental countdown','Shows whole seconds next to instrumental dots.');storageToggle(count,'Show lyrics countdown','cider.lyricsCountdown');const desktop=mergedSubgroup(lyrics,'Desktop Lyrics','Instrumental indicators for the Windows desktop overlay.');check(desktop,'Show instrumental dots',sm552DesktopEnabled(),v=>{localStorage.setItem(SM552_DESKTOP_KEY,String(v));sm552DesktopReplay();});check(desktop,'Show instrumental countdown',sm555On(SM555_DESK_COUNT),v=>{localStorage.setItem(SM555_DESK_COUNT,String(v));sm552DesktopReplay();});const immersive=mergedSubgroup(lyrics,'Immersive Lyrics','Countdown beside the native instrumental dots.');storageToggle(immersive,'Show instrumental countdown',SM555_IMM_KEY);
   const cfg=countdownConfig();const save=()=>localStorage.setItem(COUNT_KEY,JSON.stringify({size:cfg.size,gap:cfg.gap,position:cfg.position}));
   for(const [k,label,min,max] of [['size','Text size (px)',8,48],['gap','Distance from dots (px)',0,40]]){const l=document.createElement('label'),i=document.createElement('input'),t=document.createElement('span');i.type='range';i.min=min;i.max=max;i.value=cfg[k];const update=()=>t.textContent=label+': '+i.value;i.oninput=()=>{cfg[k]=Number(i.value);save();update();};update();l.className='sm5-field';l.append(t,i);count.append(l);}
   const pos=document.createElement('select');for(const v of ['right','left','above','below']){const o=document.createElement('option');o.value=v;o.textContent=v;pos.append(o);}pos.value=cfg.position;pos.onchange=()=>{cfg.position=pos.value;save();};const posLabel=document.createElement('label');posLabel.className='sm5-field';posLabel.append(document.createTextNode('Position'),pos);count.append(posLabel);
@@ -1477,7 +1571,7 @@ function settingsPanel(root){
   check(fix,'Meteora artwork fix (restart required)',mergedEnabled(MERGE_METEORA),v=>{mergedSet(MERGE_METEORA,v);mergedRestartNote(fix);});check(fix,'Viewport context menus (restart required)',mergedEnabled(MERGE_VIEWPORT),v=>{mergedSet(MERGE_VIEWPORT,v);mergedRestartNote(fix);});
   button(backup,'Export plugin artwork & settings backup',async()=>{try{const r=await v51Backup();alert('Exported '+r.records+' cached videos and settings.');}catch(e){alert(e.message);}});
   button(backup,'Restore plugin backup',()=>{const i=document.createElement('input');i.type='file';i.accept='.ciderbackup';i.onchange=()=>v51ImportBackup(i.files[0]).catch(e=>alert(e.message));i.click();});
-  button(backup,'Export settings',()=>v51Download(new Blob([JSON.stringify({schema:1,values:v51Snapshot()},null,2)],{type:'application/json'}),'cider-plugin-settings-5.5.1.json'));
+  button(backup,'Export settings',()=>v51Download(new Blob([JSON.stringify({schema:1,values:v51Snapshot()},null,2)],{type:'application/json'}),'cider-plugin-settings-5.6.0.json'));
   button(backup,'Import settings',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const f=i.files[0];if(!f||f.size>4e6)throw Error('Invalid settings file');const pkg=JSON.parse(await f.text());if(pkg.schema!==1&&pkg.version!==1)throw Error('Unsupported settings');v51Restore(pkg.values,true);if(confirm('Import settings? Restart Cider afterwards.'))v51Restore(pkg.values);}catch(e){alert(e.message);}};i.click();});
   enhanceMergedSettings(root,groups,head,intro);
 }
