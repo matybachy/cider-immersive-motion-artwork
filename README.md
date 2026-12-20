@@ -64,6 +64,39 @@ This is a personal plugin, developed against one library and one Cider installat
 - `plugin.yml` — plugin metadata for Cider/PluginKit.
 - `CHANGELOG.md` — complete version history from v1.0.0 to v5.6.0.
 
+## Lyrics in v5.6.0
+
+Version 5.6.0 is a lyrics overhaul built around one idea: always show the best-synchronized lyrics available, on every surface, without manual switching.
+
+### Smart source selection
+
+Sources are ranked by synchronization quality and the best one wins automatically:
+
+1. Apple Music — Word-by-Word
+2. Lyric Sources — Word-by-Word
+3. Apple Music — Line-by-Line
+4. Lyric Sources — Line-by-Line
+5. Remaining community and third-party providers
+6. Static lyrics, when enabled and available
+
+When Apple Music only offers Line-by-Line and Lyric Sources has genuine Word-by-Word, the plugin switches on its own. When both are line-level, Apple Music stays. Manual Community selection is never overridden, decisions are reevaluated on every track change, outdated stored overrides are corrected, and tracks without native lyrics fall back to external providers. Catalog and Library IDs are matched, so the same track keeps the same decision in both places.
+
+### Desktop Lyrics
+
+Desktop Lyrics no longer depends on what the in-app renderer happened to produce. The plugin reads the original TTML directly from the Lyric Sources cache and parses word- and syllable-level timestamps itself, across multiple TTML timestamp formats. Community Word-by-Word lyrics therefore highlight word by word on the desktop too, while Line-by-Line lyrics keep honest line highlighting instead of artificial word highlighting. Delayed lyrics are detected and refreshed, lyrics from a previous track can never leak into the next one, and the original desktop renderer remains as a fallback.
+
+Instrumental sections use native progressive dots in both synchronization modes: three stages timed to the actual length of the gap, correct after seeking, with no looping or duplicate rows. The instrumental countdown runs alongside them on the native playback clock.
+
+### Settings
+
+A dedicated "Lyrics source priority" section lives under the existing Lyrics settings: automatic source switching, keep Apple Music when both sources are line by line, retry when lyrics are missing, and use Lyric Sources timing on desktop. All four are enabled by default, persist across restarts and are part of settings export/import.
+
+### Reliability
+
+Failed searches are retried automatically and never cached long-term, provider responses are time-bounded and TTML is validated before it is accepted, and stale or overlapping source-switching operations are guarded against. This removes the classic false "Lyrics not found" results and the wrong-provider stickiness after track changes.
+
+The integration relies on the locally modified Lyric Sources in the `lyric-sources/` folder of this repository.
+
 ## Lyric Sources (modified version)
 
 The `lyric-sources/` folder contains my locally modified version of [Lyric Sources](https://github.com/Dazaike/cider-lyric-sources) by Dazaike, integrated with v5.6.0 smart lyrics selection and Desktop Lyrics. See `lyric-sources/README.md` for its changelog and installation.
