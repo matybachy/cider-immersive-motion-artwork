@@ -1,8 +1,28 @@
 # Immersive Motion Artwork for Cider
 
-**Version 5.6.0** · A Cider plugin that brings animated album artwork everywhere Cider shows a cover — and fixes the small things around it.
+**Version 5.6.0** · [Download v5.6.0](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.0/immersive-motion-artwork-v5.6.0.zip) · [Modified Lyric Sources](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.0/lyric-sources-modified.zip) · [All releases](https://github.com/matybachy/cider-immersive-motion-artwork/releases)
+
+ A Cider plugin that brings animated album artwork everywhere Cider shows a cover — and fixes the small things around it.
 
 Cider is an Apple Music client. Apple Music has official animated ("motion") artwork for some albums, and Cider lets you upload your own artwork for albums in your library. This plugin ties those two sources together: your own animated artwork wins, official Apple Music motion artwork is the fallback, and a static cover is the last resort. The result is a library that moves — in Immersive View, in the MiniPlayer, in album grids and in the background — without giving up native playback controls or lyrics.
+
+## Screenshots
+
+### Settings
+
+![Settings overview](screenshots/settings-overview.png)
+
+| Artwork | Lyrics |
+| --- | --- |
+| ![Artwork settings](screenshots/settings-artwork.png) | ![Lyrics source priority and countdown](screenshots/settings-lyrics.png) |
+
+| Desktop & Immersive Lyrics | Library fixes |
+| --- | --- |
+| ![Desktop Lyrics settings](screenshots/settings-desktop-lyrics.png) | ![Library fixes](screenshots/settings-library.png) |
+
+| Interface | Backup & settings |
+| --- | --- |
+| ![Interface settings](screenshots/settings-interface.png) | ![Backup and settings](screenshots/settings-backup.png) |
 
 ## Artwork priority
 

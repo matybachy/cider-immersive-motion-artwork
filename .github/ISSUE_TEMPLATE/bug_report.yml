@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a problem with the plugin
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      placeholder: v5.6.0
+    validations:
+      required: true
+  - type: input
+    id: cider-version
+    attributes:
+      label: Cider version
+      placeholder: e.g. 3.x.x
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Animated artwork
+        - Lyrics / source selection
+        - Desktop Lyrics
+        - Mini Player
+        - Library fixes
+        - Interface
+        - Backup & settings
+        - Lyric Sources (modified)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Play ...
+        2. Open ...
+    validations:
+      required: true
+  - type: textarea
+    id: track
+    attributes:
+      label: Track / album (if relevant)
+      description: Artist, title and whether it is a library or catalog track.
