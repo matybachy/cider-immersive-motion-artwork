@@ -1,6 +1,6 @@
 # Immersive Motion Artwork for Cider
 
-**Version 5.5.1** · A Cider plugin that brings animated album artwork everywhere Cider shows a cover — and fixes the small things around it.
+**Version 5.6.0** · A Cider plugin that brings animated album artwork everywhere Cider shows a cover — and fixes the small things around it.
 
 Cider is an Apple Music client. Apple Music has official animated ("motion") artwork for some albums, and Cider lets you upload your own artwork for albums in your library. This plugin ties those two sources together: your own animated artwork wins, official Apple Music motion artwork is the fallback, and a static cover is the last resort. The result is a library that moves — in Immersive View, in the MiniPlayer, in album grids and in the background — without giving up native playback controls or lyrics.
 
@@ -25,7 +25,10 @@ Cider is an Apple Music client. Apple Music has official animated ("motion") art
 ### Lyrics
 - **Instrumental countdown** — a configurable countdown during instrumental sections in sing-along view, with accurate timing across seeking, pause/resume and track changes.
 - **Custom EDM** — a custom EDM lyrics style.
-- **Smart lyrics provider selection** — prefers genuine word-by-word synchronized lyrics, then Apple Music lyrics, then other synchronized lyrics, and keeps lower-quality late results from replacing better ones. The native lyrics provider menu trigger is fixed.
+- **Smart lyrics source selection (v5.6.0)** — automatic selection by synchronization quality: Apple Music Word-by-Word, Lyric Sources Word-by-Word, Apple Music Line-by-Line, Lyric Sources Line-by-Line, remaining community and third-party providers, then static lyrics. Apple Music is preferred when both sources are line-level, manual Community selection is preserved, and decisions are reevaluated on track change.
+- **Direct Desktop TTML integration (v5.6.0)** — original TTML is read from the Lyric Sources cache and parsed independently, including word- and syllable-level timestamps, with stale-track protection and fallback to the original desktop renderer.
+- **Native progressive instrumental dots (v5.6.0)** — unified across Word-by-Word and Line-by-Line Desktop Lyrics, three synchronized stages based on the real instrumental duration, no artificial looping or duplicate rows.
+- **Lyrics source priority settings (v5.6.0)** — automatic switching, Apple Music preference, missing-lyrics retry and Desktop timing toggles, included in settings export/import.
 
 ### Interface fixes and polish
 - **AAC 256 kbps indicator** — replaces incorrect or generic quality badges when a stream is really High Quality AAC 256 kbps.
@@ -43,7 +46,7 @@ Cider is an Apple Music client. Apple Music has official animated ("motion") art
 
 ## History in one paragraph
 
-The plugin started as MP4 artwork in Immersive View (1.x), learned to detect self-uploaded animated artwork for any artist (2.x), spread animation across the interface and backgrounds (3.x), integrated Apple Music motion artwork, MiniPlayer support and bulk library scanning (4.x), and became a unified enhancement plugin by merging four previously separate plugins — Immersive Self-Uploaded Artwork, Custom EDM, Meteora Artwork Fix and Viewport Context Menus (5.x). Version 5.5.0 deliberately removed features again — sound analysis, batch analysis and other complexity — to keep the plugin focused on artwork, lyrics and interface fixes. The full, version-by-version history is in [CHANGELOG.md](CHANGELOG.md).
+The plugin started as MP4 artwork in Immersive View (1.x), learned to detect self-uploaded animated artwork for any artist (2.x), spread animation across the interface and backgrounds (3.x), integrated Apple Music motion artwork, MiniPlayer support and bulk library scanning (4.x), and became a unified enhancement plugin by merging four previously separate plugins — Immersive Self-Uploaded Artwork, Custom EDM, Meteora Artwork Fix and Viewport Context Menus (5.x). Version 5.5.0 deliberately removed features again — sound analysis, batch analysis and other complexity — to keep the plugin focused on artwork, lyrics and interface fixes. Version 5.6.0 overhauled lyrics: smart source selection by synchronization quality, direct Desktop TTML integration and native progressive instrumental dots, together with a locally modified Lyric Sources (see below). The full, version-by-version history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Installation
 
@@ -53,13 +56,13 @@ The plugin started as MP4 artwork in Immersive View (1.x), learned to detect sel
 
 ## Honest status
 
-This is a personal plugin, developed against one library and one Cider installation. Some parts are intentionally specific (for example the Meteora fix and LPU artwork recovery), a few cleanup items from the 5.5.x simplification are known to be incomplete, and the smart lyrics provider selection was only partially installed because the installed Lyric Sources source differed from the expected patch location. Details and caveats are recorded in the changelog rather than hidden.
+This is a personal plugin, developed against one library and one Cider installation. Some parts are intentionally specific (for example the Meteora fix and LPU artwork recovery), a few cleanup items from the 5.5.x simplification are known to be incomplete,  Details and caveats are recorded in the changelog rather than hidden.
 
 ## Files
 
 - `plugin.js` — the whole plugin, one file.
 - `plugin.yml` — plugin metadata for Cider/PluginKit.
-- `CHANGELOG.md` — complete version history from v1.0.0 to v5.5.1.
+- `CHANGELOG.md` — complete version history from v1.0.0 to v5.6.0.
 
 ## Lyric Sources (modified version)
 
