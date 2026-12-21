@@ -1,6 +1,6 @@
 # Immersive Motion Artwork for Cider
 
-**Version 5.6.5** · [Download v5.6.5](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.5/immersive-motion-artwork-v5.6.5.zip) · [All releases](https://github.com/matybachy/cider-immersive-motion-artwork/releases)
+**Version 5.6.6** · [Download v5.6.6](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.6/immersive-motion-artwork-v5.6.6.zip) · [All releases](https://github.com/matybachy/cider-immersive-motion-artwork/releases)
 
  A Cider plugin that brings animated album artwork everywhere Cider shows a cover — and fixes the small things around it.
 
@@ -82,7 +82,7 @@ This is a personal plugin, developed against one library and one Cider installat
 
 - `plugin.js` — the whole plugin, one file.
 - `plugin.yml` — plugin metadata for Cider/PluginKit.
-- `CHANGELOG.md` — complete version history from v1.0.0 to v5.6.5.
+- `CHANGELOG.md` — complete version history from v1.0.0 to v5.6.6.
 
 ## Lyrics in v5.6.0
 

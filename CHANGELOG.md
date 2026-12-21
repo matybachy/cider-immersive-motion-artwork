@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.6.6 (21 Dec 2026)
+
+Audio Settings looks like glass now. Transparent, with a soft blur right behind the panel, and the artwork colors show through as they are. The black, gray and blue tints that kept creeping in are gone, and so is the dimming outside the panel.
+
+Dropdowns, tooltips, borders and hover states got cleaned up to match. The styling applies the moment the plugin loads, so there is no flash of the old look, and it survives closing and reopening the menu. If you do not like it, there is a toggle to turn the transparency off.
+
 ## v5.6.5 (21 Dec 2026)
 
 Transparent Audio Settings. The panel has a lighter, 30% transparent background now, with its own toggle under Interface. Changes apply immediately, no restart, and the preference sticks.
