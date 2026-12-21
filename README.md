@@ -1,6 +1,6 @@
 # Immersive Motion Artwork for Cider
 
-**Version 5.6.5** · [Download v5.6.5](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.5/immersive-motion-artwork-v5.6.5.zip) · [Modified Lyric Sources](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.3/lyric-sources-modified.zip) · [All releases](https://github.com/matybachy/cider-immersive-motion-artwork/releases)
+**Version 5.6.5** · [Download v5.6.5](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.5/immersive-motion-artwork-v5.6.5.zip) · [All releases](https://github.com/matybachy/cider-immersive-motion-artwork/releases)
 
  A Cider plugin that brings animated album artwork everywhere Cider shows a cover — and fixes the small things around it.
 
@@ -66,7 +66,7 @@ Cider is an Apple Music client. Apple Music has official animated ("motion") art
 
 ## History in one paragraph
 
-The plugin started as MP4 artwork in Immersive View (1.x), learned to detect self-uploaded animated artwork for any artist (2.x), spread animation across the interface and backgrounds (3.x), integrated Apple Music motion artwork, MiniPlayer support and bulk library scanning (4.x), and became a unified enhancement plugin by merging four previously separate plugins — Immersive Self-Uploaded Artwork, Custom EDM, Meteora Artwork Fix and Viewport Context Menus (5.x). Version 5.5.0 deliberately removed features again — sound analysis, batch analysis and other complexity — to keep the plugin focused on artwork, lyrics and interface fixes. Version 5.6.5 overhauled lyrics: smart source selection by synchronization quality, direct Desktop TTML integration and native progressive instrumental dots, together with a locally modified Lyric Sources (see below). The full, version-by-version history is in [CHANGELOG.md](CHANGELOG.md).
+The plugin started as MP4 artwork in Immersive View (1.x), learned to detect self-uploaded animated artwork for any artist (2.x), spread animation across the interface and backgrounds (3.x), integrated Apple Music motion artwork, MiniPlayer support and bulk library scanning (4.x), and became a unified enhancement plugin by merging four previously separate plugins — Immersive Self-Uploaded Artwork, Custom EDM, Meteora Artwork Fix and Viewport Context Menus (5.x). Version 5.5.0 deliberately removed features again — sound analysis, batch analysis and other complexity — to keep the plugin focused on artwork, lyrics and interface fixes. Version 5.6.0 overhauled lyrics: smart source selection by synchronization quality, direct Desktop TTML integration and native progressive instrumental dots, together with a locally modified Lyric Sources. Since v5.6.4 those providers live inside the plugin itself, so no second install is needed. The full, version-by-version history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Installation
 
@@ -86,7 +86,7 @@ This is a personal plugin, developed against one library and one Cider installat
 
 ## Lyrics in v5.6.0
 
-Version 5.6.5 is a lyrics overhaul built around one idea: always show the best-synchronized lyrics available, on every surface, without manual switching.
+Version 5.6.0 was a lyrics overhaul built around one idea: always show the best-synchronized lyrics available, on every surface, without manual switching.
 
 ### Smart source selection
 
@@ -115,11 +115,11 @@ A dedicated "Lyrics source priority" section lives under the existing Lyrics set
 
 Failed searches are retried automatically and never cached long-term, provider responses are time-bounded and TTML is validated before it is accepted, and stale or overlapping source-switching operations are guarded against. This removes the classic false "Lyrics not found" results and the wrong-provider stickiness after track changes.
 
-The integration relies on the locally modified Lyric Sources in the `lyric-sources/` folder of this repository.
+Up to v5.6.3 this relied on the locally modified Lyric Sources in the `lyric-sources/` folder. Since v5.6.4 the providers are built into the main plugin.
 
 ## Lyric Sources (modified version)
 
-The `lyric-sources/` folder contains my locally modified version of [Lyric Sources](https://github.com/Dazaike/cider-lyric-sources) by Dazaike, integrated with v5.6.0 smart lyrics selection and Desktop Lyrics. See `lyric-sources/README.md` for its changelog and installation.
+The `lyric-sources/` folder holds my locally modified version of [Lyric Sources](https://github.com/Dazaike/cider-lyric-sources) by Dazaike, which the plugin used up to v5.6.3. It is kept here as source history; since v5.6.4 you do not install it separately.
 
 ## A note on how this was made
 
