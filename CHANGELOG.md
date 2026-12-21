@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.6.3 (21 Dec 2026)
+
+Same Meteora problem as 5.6.2, different window. Desktop Player was showing the wrong artwork too, so that is fixed now, with the embedded square artwork (`assets/Meteora-Square.jpg`) so it looks the same everywhere. Local artwork loading had a compatibility issue on top of that, also fixed. MiniPlayer works exactly as it did in 5.6.2, I did not touch it this time. Lyric Sources is the same build again.
+
 ## v5.6.2 (21 Dec 2026)
 
 MiniPlayer kept showing the wrong cover for Meteora (20th Anniversary Edition). Fixed. The correct artwork is now embedded in the plugin (`assets/Meteora.jpg`), so it works for everyone, not just on my machine where the local file happened to exist. Both MiniPlayer layouts should now agree on what they show. Nothing else changed, the bold playlist titles from 5.6.1 and the modified Lyric Sources are as they were.

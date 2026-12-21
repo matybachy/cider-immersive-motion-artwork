@@ -1,7 +1,7 @@
 ce_prefix: self-motion-art
 identifier: local.immersive-motion-artwork
 name: Immersive Self-Uploaded Artwork
-version: 5.6.2
+version: 5.6.3
 author: Local
 description: Local and Apple Music artwork, Custom EDM, instrumental countdown and targeted Cider fixes.
 pluginKitVersion: '4'

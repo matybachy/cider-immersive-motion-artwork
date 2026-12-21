@@ -736,7 +736,7 @@ function tick(){if(!active||(document.hidden&&!miniWindows.size))return;try{sync
  }catch(e){lastError=String(e?.message||e);console.warn(PREFIX,lastError);}}
 function schedule(){if(!active||scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;tick();});}
 function installStyle(){style=document.createElement('style');style.textContent=`${albumBackdropCSS}[data-self-static-host]{position:relative!important}[data-self-static-artwork]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;pointer-events:none!important;z-index:2!important;opacity:0;border-radius:inherit;display:block!important}[data-self-static-artwork][data-ready="true"]{opacity:1;background:var(--artworkPlaceholder,transparent)}[data-self-motion-overlay]{position:absolute!important;inset:0!important;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit;opacity:0;background:#000;transition:opacity .15s ease}[data-self-motion-overlay][data-ready="true"]{opacity:1}[data-self-motion-overlay]>video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;display:block!important;pointer-events:none}[data-self-motion-overlay][data-kind="preview"]{z-index:3!important;transition:opacity .15s ease;border-radius:inherit}.self-motion-dialog{color:inherit;background:var(--q-dark,#242424);border:1px solid #8886;border-radius:12px;padding:20px;max-width:min(660px,90vw);max-height:85vh;overflow:auto}.self-motion-dialog button{background:#8883;color:inherit;border:1px solid #8885;border-radius:6px;padding:7px 10px;cursor:pointer;margin:4px}.self-motion-dialog label{display:block;margin:10px 0}.self-motion-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere} .quality-badge.self-motion-aac256-fallback{font-size:0!important;line-height:0!important;padding:0!important;width:22px!important;height:18px!important;opacity:1!important;display:inline-grid!important;place-items:center!important}.quality-badge.self-motion-aac256-fallback::after{content:"";display:block;width:22px;height:18px;background:url('/cider-assets/aac-256.svg') center/contain no-repeat;grid-area:1/1;pointer-events:none}body.body--light .quality-badge.self-motion-aac256-fallback::after{filter:invert(1)}body.body--light .player-modal .quality-badge.self-motion-aac256-fallback::after{filter:none}.c-metadata.badges-glass .quality-badge.self-motion-aac256-fallback{width:auto!important;padding:0 3px!important}.c-metadata.badges-glass .quality-badge.self-motion-aac256-fallback::after{width:20px;height:16px}`;(document.head||document.documentElement).append(style);}
-async function status(){const info=trackInfo(),records=await all().catch(()=>[]);return {enabled:settings.enabled,autoLearn:settings.autoLearn,nowPlaying:{artist:info.artist,album:info.album,keys:info.keys},observed:candidates(info).map(c=>({artist:c.artist,album:c.album,hasVideoElement:!!c.video,hasLocalVideo:!!c.customAsset,sourceProtocol:c.protocol,hasSrcObject:c.hasSrcObject,ready:c.ready,vid:c.vid,keys:c.keys})),saved:[...new Map(records.map(r=>[r.keys?.[0],{album:r.album,artist:r.artist,bytes:r.blob?.size}])).values()],version:"5.6.2",staticArtwork:staticArtworkStatus(),appleMotion:appleMotionStatus(),miniPlayer:miniPlayerStatus(),aacBadge:aacBadgeStatus(),previewsEnabled:settings.previews,backgroundEnabled:settings.nativeAppBackground,nativeAppBackground:{enabled:settings.nativeAppBackground,targets:backgroundTargets().length,active:!!nativeOwner,mode:'native Cider renderer / artwork frame',modes:backgroundModes(),fields:nativeOwner?[...nativeOwner.fields.keys()]:[],meshActive:!!nativeOwner?.mesh,meshError:nativeMeshError,immersiveEnabled:settings.nativeImmersiveBackground,pending:!!nativeJob,error:nativeFailure},previewIndexLoaded,previewLimit:settings.previewLimit,activePreviews:[...mounts.values()].filter(m=>m.kind==="preview").length,activeImmersiveRegions:[...mounts.values()].filter(m=>m.kind==="immersive").length,activeBackgrounds:nativeOwner?1:0,readyPreviews:[...mounts.values()].filter(m=>m.kind==="preview"&&m.overlay.dataset.ready==="true").length,previewCards:previewDiagnostics(),renderedAlbumCards:document.querySelectorAll(CARD_SELECTOR).length,sourceAvailable:!!((settings.localMotionEnabled&&(matchFor(info)?.blob||loaded?.blob||metadataVideo(info)))||officialTrackVideo(info)),lastSaved,lastError};}
+async function status(){const info=trackInfo(),records=await all().catch(()=>[]);return {enabled:settings.enabled,autoLearn:settings.autoLearn,nowPlaying:{artist:info.artist,album:info.album,keys:info.keys},observed:candidates(info).map(c=>({artist:c.artist,album:c.album,hasVideoElement:!!c.video,hasLocalVideo:!!c.customAsset,sourceProtocol:c.protocol,hasSrcObject:c.hasSrcObject,ready:c.ready,vid:c.vid,keys:c.keys})),saved:[...new Map(records.map(r=>[r.keys?.[0],{album:r.album,artist:r.artist,bytes:r.blob?.size}])).values()],version:"5.6.3",staticArtwork:staticArtworkStatus(),appleMotion:appleMotionStatus(),miniPlayer:miniPlayerStatus(),aacBadge:aacBadgeStatus(),previewsEnabled:settings.previews,backgroundEnabled:settings.nativeAppBackground,nativeAppBackground:{enabled:settings.nativeAppBackground,targets:backgroundTargets().length,active:!!nativeOwner,mode:'native Cider renderer / artwork frame',modes:backgroundModes(),fields:nativeOwner?[...nativeOwner.fields.keys()]:[],meshActive:!!nativeOwner?.mesh,meshError:nativeMeshError,immersiveEnabled:settings.nativeImmersiveBackground,pending:!!nativeJob,error:nativeFailure},previewIndexLoaded,previewLimit:settings.previewLimit,activePreviews:[...mounts.values()].filter(m=>m.kind==="preview").length,activeImmersiveRegions:[...mounts.values()].filter(m=>m.kind==="immersive").length,activeBackgrounds:nativeOwner?1:0,readyPreviews:[...mounts.values()].filter(m=>m.kind==="preview"&&m.overlay.dataset.ready==="true").length,previewCards:previewDiagnostics(),renderedAlbumCards:document.querySelectorAll(CARD_SELECTOR).length,sourceAvailable:!!((settings.localMotionEnabled&&(matchFor(info)?.blob||loaded?.blob||metadataVideo(info)))||officialTrackVideo(info)),lastSaved,lastError};}
 
 
 function showSettings(){if(document.querySelector('.self-motion-dialog'))return;const dialog=document.createElement('dialog');dialog.className='self-motion-dialog';const root=document.createElement('div');dialog.append(root);const close=document.createElement('button');close.textContent='Close settings';close.className='sm5-close';close.onclick=()=>dialog.close();dialog.prepend(close);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);settingsPanel(root);dialog.style.cssText='width:min(900px,94vw);max-width:94vw;max-height:90vh;padding:0;box-sizing:border-box;overflow:auto;border-radius:16px;';dialog.showModal();}
@@ -748,9 +748,9 @@ function registerSettings(){if(!customElements.get(SETTINGS_TAG))customElements.
 
 function setup(){if(active)return;active=true;b53Load();v52Start();mergedSetup();startGhostFix();sm552DesktopStart();startLyricsCountdown();loadStatic();registerSettings();installStyle();installMiniWindowHook();const menu=globalThis.__PLUGINSYS__?.Components?.MainMenu; if(menu?.addMenuItem){const item={label:'Immersive Self-Uploaded Artwork',onClick:showSettings};const off=menu.addMenuItem(item);menuOff.push(typeof off==='function'?off:()=>menu.removeMenuItem?.(item));}
  const start=()=>{if(!active||observer||!document.body)return;observer=new MutationObserver(records=>{const sel='.artwork,.animated,.album-details,.immersive-artwork,.amac,.mediaitem-card,.ri-shelf-item,.rich-item-grid,.player-modal,.blurmap,.top-blurmap,.mobile-shell-top-blurmap,.blurmap-container,.c-tooltip,.c-tooltip__content';if(records.some(r=>{if(r.target.nodeType===1&&r.target.closest?.('[data-self-motion-overlay],[data-self-static-artwork]'))return false;if(r.type==='attributes')return !!r.target.closest?.(sel);if(r.target.closest?.('.c-tooltip__content'))return true;return [...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches?.(sel)||n.querySelector?.(sel)));}))schedule();});observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src','alt','vid','data-item-id','title']});schedule();};
- if(document.body)start();else document.addEventListener('DOMContentLoaded',start,{once:true});timer=setInterval(tick,850);document.addEventListener('scroll',schedule,{capture:true,passive:true});window.addEventListener('resize',schedule);document.addEventListener('visibilitychange',schedule);reloadPreviewIndex();window.addEventListener('pagehide',teardown,{once:true});window.__SELF_MOTION_ART__={uploadedSoundFor:()=>undefined,watchUploadedSound:()=>()=>{},uploadedSoundTitleCandidate:()=>false,uploadedSoundTitleTarget:()=>null,uploadedSoundLoadTrack:async()=>null,renderSoundMeters:()=>{},lyricsRecoveryEnabled:()=>active&&settings.enabled,refresh,showSettings,status:()=>({version:'5.6.2',active,lastError,albumBackground:fullAlbumBackgroundStatus()})};console.info(PREFIX,'Ready v5.6.2; Mini Player + album previews + native backgrounds in both views; Apple Music fallback; no video background overlay.');tick();}
+ if(document.body)start();else document.addEventListener('DOMContentLoaded',start,{once:true});timer=setInterval(tick,850);document.addEventListener('scroll',schedule,{capture:true,passive:true});window.addEventListener('resize',schedule);document.addEventListener('visibilitychange',schedule);reloadPreviewIndex();window.addEventListener('pagehide',teardown,{once:true});window.__SELF_MOTION_ART__={uploadedSoundFor:()=>undefined,watchUploadedSound:()=>()=>{},uploadedSoundTitleCandidate:()=>false,uploadedSoundTitleTarget:()=>null,uploadedSoundLoadTrack:async()=>null,renderSoundMeters:()=>{},lyricsRecoveryEnabled:()=>active&&settings.enabled,refresh,showSettings,status:()=>({version:'5.6.3',active,lastError,albumBackground:fullAlbumBackgroundStatus()})};console.info(PREFIX,'Ready v5.6.3; Mini Player + album previews + native backgrounds in both views; Apple Music fallback; no video background overlay.');tick();}
 function teardown(){for(const d of miniDocuments())d.getElementById("sm562Meteora")?.remove();clearAlbumBackground();b53BoldClear();b53Stop();v52Stop();for(const doc of miniDocuments())for(const k of ["intensity","blur","glow","speed"])doc.documentElement?.style.removeProperty("--sm51-edm-"+k);mergedTeardown();window.__persistentGhostFix?.stop();window.__lyricsCountdown?.stop();sm552DesktopStop();restoreV5Media();clearLocalPosterJobs();localPosterCache.clear();orphanStillEpoch++;orphanStillJob=null;orphanStillAlbums.clear();orphanStillAttempts.clear();for(const el of [...mounts.keys()])detach(el);stopAssembler();officialPosters.clear();libraryMotionEpoch++;libraryMotionJob=null;libraryMotionScannedAt=0;libraryMotionIds.clear();officialPlayback.clear();libraryEpoch++;libraryJob=null;libraryLoadedAt=0;libraryRows.clear();libraryNames.clear();staticProbeEpoch++;staticBlobJobs.clear();staticBlobPaths.clear();staticProbeReport.clear();restoreNativeMotion();officialQueue.clear();clearTimeout(officialRetryTimer);officialRetryTimer=null;syncAacTooltip(globalThis.document,false);syncAacBadge(globalThis.document,null,false);active=false;for(const el of [...staticMounts.keys()])staticDetach(el);staticIndex.clear();staticFailed.clear();staticRenderErrors.clear();removeMiniWindowHook();stopNative();nativePoster=null;nativeFailedKey='';generation++;previewRevision++;previewIndexLoaded=false;previewIndex.clear();previewAliases.clear();clearInterval(timer);document.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);observer?.disconnect();observer=null;document.removeEventListener('visibilitychange',schedule);window.removeEventListener('pagehide',teardown);for(const el of [...mounts.keys()])detach(el);mediaURL(null);for(const u of previewURLs.values())URL.revokeObjectURL(u);previewURLs.clear();for(const off of menuOff.splice(0))try{off();}catch{}style?.remove();document.querySelector('.self-motion-dialog')?.close();delete window.__SELF_MOTION_ART__;}
-export default {name:'Immersive Self-Uploaded Artwork',identifier:ID,ce_prefix:'self-motion-art',version:'5.6.2',author:'Local',description:'Artwork, Custom EDM, lyrics countdown and targeted Cider fixes',pluginKitVersion:4,SettingsElement:SETTINGS_TAG,setup,teardown};
+export default {name:'Immersive Self-Uploaded Artwork',identifier:ID,ce_prefix:'self-motion-art',version:'5.6.3',author:'Local',description:'Artwork, Custom EDM, lyrics countdown and targeted Cider fixes',pluginKitVersion:4,SettingsElement:SETTINGS_TAG,setup,teardown};
 
 
 
@@ -1127,16 +1127,8 @@ const TALL_URL = BASE + TALL + "/1200x1600bb.png";
 const WIN_SQ_URL = BASE + NEW + "/600x600sr.png";
 // whole square artwork letterboxed into 3:4 (mzstatic "bf" = fit + fill), nothing cropped
 const WIN_TALL_URL = BASE + NEW + "/840x1120bf.jpeg?l=en-GB";
-// Better 3:4 for the taskbar miniplayer: whole cover at the TOP, the rest filled with the cover's own
-// bottom-edge color (#010201), so there is no bar at the top.
-// The taskbar miniplayer only loads normal internet https links (data: and http://127.0.0.1 failed),
-// so the composite is made by the free image proxy wsrv.nl straight from Apple's image:
-//   fit=contain + a=top -> cover at the top, cbg -> fill color. Path ends ".jpeg" and query has
-//   "l=en-GB" like every HeroArtwork URL that the miniplayer accepted.
-// meteoraFixHero('proxy' | 'bf') switches it; 'bf' = Apple letterbox with black bars.
-const HERO_MODE_KEY = "meteoraFixHero";
-const heroMode = () => "bf";
-const heroUrl = () => WIN_TALL_URL;
+const heroMode = () => "local-square";
+const heroUrl = () => "http://127.0.0.1:10767/plugins/local.immersive-motion-artwork/assets/Meteora-Square.jpg";
 const TALL_RATIO = 1.15; // height / width above this -> use the tall version
 const Bcol = { bgColor: "#010a09", textColor1: "#72d1ea", textColor2: "#13b7d4", textColor3: "#5ba9bd", textColor4: "#1094ab" };
 const KEY = "meteoraFixRefs";
@@ -1240,33 +1232,24 @@ function hookMediaSession() {
 // {"t":"ps.nowPlaying","v":"{\"Title\":..,\"Artwork\":\"<square>\",\"HeroArtwork\":\"<tall 840x1120 SHT>\",..}"}
 // Artwork     -> square  (Fluent Flyout / Windows media flyout)
 // HeroArtwork -> 3:4     (taskbar miniplayer)
-const HERO_KEY = /hero|tall/i;
-const ART_KEY = /art|image|thumb|cover/i;
-const replaceArtFields = obj => {
-  let n = 0;
-  for (const k of Object.keys(obj)) {
-    const v = obj[k];
-    if (typeof v === "string" && (/^https?:\/\//.test(v) || v.startsWith("data:image"))) {
-      if (HERO_KEY.test(k)) { const h = heroUrl(); if (v !== h) { obj[k] = h; n++; } }
-      else if (ART_KEY.test(k) && !v.includes(NEW) && !v.includes(TALL)) { obj[k] = WIN_SQ_URL; n++; }
-    } else if (v && typeof v === "object") n += replaceArtFields(v);
-  }
-  return n;
-};
-
 function patchNowPlaying(obj) {
-  // obj = parsed outer message; returns true if changed
-  if (!obj || obj.t !== "ps.nowPlaying") return false;
-  const raw = typeof obj.v === "string" ? obj.v : JSON.stringify(obj.v || {});
-  // the message itself contains the bad mzstatic path -> sure; otherwise only if the player shows the bad art AND it is Meteora
-  const bad = hasOld(raw) || ((playerBad || sessionBad === true) && /meteora/i.test(raw));
-  if (!bad) return false;
+  if (!obj || obj.t !== 'ps.nowPlaying') return false;
+  const encoded = typeof obj.v === 'string';
   let inner;
-  try { inner = JSON.parse(raw); } catch (e) { return false; }
-  const n = replaceArtFields(inner);                 // first by field (hero -> tall, artwork -> square)
-  inner = JSON.parse(fixStr(JSON.stringify(inner))); // then any leftover bad path
-  obj.v = typeof obj.v === "string" ? JSON.stringify(inner) : inner;
-  if (debug) log("nowPlaying artwork for Windows replaced (" + n + " field(s))");
+  try { inner = encoded ? JSON.parse(obj.v) : obj.v; } catch { return false; }
+  if (!inner || typeof inner !== 'object') return false;
+  const album = norm(inner.Album ?? inner.album ?? inner.albumName);
+  const artist = norm(inner.AlbumArtist || inner.Artist || inner.artist);
+  if (album !== 'meteora (20th anniversary edition)' || (artist && !artist.includes('linkin park'))) return false;
+  if (!artist && norm(trackInfo().artist) !== 'linkin park') return false;
+  const square=heroUrl();
+  if(inner.Artwork===square && !('HeroArtwork' in inner) && !('heroArtwork' in inner) && (!('artwork' in inner)||inner.artwork===square))return false;
+  inner={...inner,Artwork:square};
+  delete inner.HeroArtwork;
+  delete inner.heroArtwork;
+  if('artwork' in inner)inner.artwork=square;
+  obj.v = encoded ? JSON.stringify(inner) : inner;
+  if (debug) log('Desktop Player 5.6.3', square);
   return true;
 }
 
@@ -1445,11 +1428,7 @@ function boot() {
   if (window.__meteoraHooks !== true) {
     window.__meteoraHooks = true;
     window.meteoraFixDebug = (on = true) => { debug = !!on; log("debug " + (debug ? "on" : "off")); };
-    window.meteoraFixHero = mode => {
-      if (mode !== "proxy" && mode !== "bf") { log("use meteoraFixHero('proxy') or meteoraFixHero('bf'), now: " + heroMode()); return; }
-      try { localStorage.setItem(HERO_MODE_KEY, mode); } catch (e) {}
-      log("taskbar miniplayer artwork: " + mode + " (switch song to apply)");
-    };
+    window.meteoraFixHero = () => heroUrl();
     try { hookMediaSession(); } catch (e) { console.warn("[meteora-fix] mediaSession hook failed", e); }
     try { hookWebViewHost(); } catch (e) { console.warn("[meteora-fix] webview hook failed", e); }
   }
@@ -1496,7 +1475,7 @@ function mergedSubgroup(parent,title,description){const box=document.createEleme
 function mergedRestartNote(parent){let p=parent.querySelector('.sm5-restart');if(!p){p=document.createElement('p');p.className='sm5-restart';p.setAttribute('role','status');parent.append(p);}p.textContent='Saved — restart Cider to apply.';}
 function enhanceMergedSettings(root,groups,head,intro){
  head.textContent='Immersive Self-Uploaded Artwork';intro.textContent='Motion artwork, lyrics, player and interface — unified settings.';
- const header=document.createElement('div');header.className='sm5-header';const version=document.createElement('span');version.className='sm5-version';version.textContent='5.6.2';const label=document.createElement('div');label.append(head,intro);header.append(label,version);root.prepend(header);
+ const header=document.createElement('div');header.className='sm5-header';const version=document.createElement('span');version.className='sm5-version';version.textContent='5.6.3';const label=document.createElement('div');label.append(head,intro);header.append(label,version);root.prepend(header);
  const toolbar=document.createElement('div');toolbar.className='sm5-toolbar';const search=document.createElement('input');search.type='search';search.placeholder='Find a setting…';search.setAttribute('aria-label','Search plugin settings');const all=document.createElement('button');all.type='button';all.textContent='Expand all';const collapse=document.createElement('button');collapse.type='button';collapse.textContent='Collapse all';toolbar.append(search,all,collapse);header.after(toolbar);
  const uiKey=DB+'.settingsSections';const prefs=readJSON5(uiKey,{});const descriptions={'Artwork':'Sources, local covers & animation display','Lyrics':'Countdown, Custom EDM & provider fixes','Library fixes':'Ghost albums, alignment & song text','Interface':'Mini Player, AAC badge, Meteora & web menus','Backup & settings':'Manual backup and settings export'};
  const sections=Object.entries(groups).map(([name,body])=>{const d=body.parentElement,summary=d.querySelector('summary');const nameEl=document.createElement('span');nameEl.textContent=name;const desc=document.createElement('small');desc.textContent=descriptions[name]||'';const chevron=document.createElement('span');chevron.className='sm5-chevron';chevron.textContent='›';summary.replaceChildren(nameEl,desc,chevron);if(typeof prefs[name]==='boolean')d.open=prefs[name];d.addEventListener('toggle',()=>{if(!search.value.trim()){prefs[name]=d.open;try{localStorage.setItem(uiKey,JSON.stringify(prefs));}catch{}}});return {name,body,d};});
@@ -1586,7 +1565,7 @@ check(gen,'Keep Immersive Background across album pages',settings.fullAlbumBackg
   check(fix,'Meteora artwork fix (restart required)',mergedEnabled(MERGE_METEORA),v=>{mergedSet(MERGE_METEORA,v);mergedRestartNote(fix);});check(fix,'Viewport context menus (restart required)',mergedEnabled(MERGE_VIEWPORT),v=>{mergedSet(MERGE_VIEWPORT,v);mergedRestartNote(fix);});
   button(backup,'Export plugin artwork & settings backup',async()=>{try{const r=await v51Backup();alert('Exported '+r.records+' cached videos and settings.');}catch(e){alert(e.message);}});
   button(backup,'Restore plugin backup',()=>{const i=document.createElement('input');i.type='file';i.accept='.ciderbackup';i.onchange=()=>v51ImportBackup(i.files[0]).catch(e=>alert(e.message));i.click();});
-  button(backup,'Export settings',()=>v51Download(new Blob([JSON.stringify({schema:1,values:v51Snapshot()},null,2)],{type:'application/json'}),'cider-plugin-settings-5.6.2.json'));
+  button(backup,'Export settings',()=>v51Download(new Blob([JSON.stringify({schema:1,values:v51Snapshot()},null,2)],{type:'application/json'}),'cider-plugin-settings-5.6.3.json'));
   button(backup,'Import settings',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const f=i.files[0];if(!f||f.size>4e6)throw Error('Invalid settings file');const pkg=JSON.parse(await f.text());if(pkg.schema!==1&&pkg.version!==1)throw Error('Unsupported settings');v51Restore(pkg.values,true);if(confirm('Import settings? Restart Cider afterwards.'))v51Restore(pkg.values);}catch(e){alert(e.message);}};i.click();});
   enhanceMergedSettings(root,groups,head,intro);
 }
