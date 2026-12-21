@@ -1,5 +1,20 @@
 # Changelog
 
+## v5.6.2 – Meteora MiniPlayer Artwork Fix
+Released 21 December 2026. Artwork consistency fix for the MiniPlayer.
+
+### Fixed
+- Incorrect Meteora (20th Anniversary Edition) artwork shown in the MiniPlayer.
+
+### Added
+- Embedded high-quality Meteora artwork (`assets/Meteora.jpg`) for the public release, so the fix works out of the box without local files.
+
+### Improved
+- Artwork consistency across MiniPlayer layouts.
+
+### Unchanged
+- Existing artwork settings and the v5.6.1 playlist typography fixes are preserved; the modified Lyric Sources is unchanged and still included.
+
 ## v5.6.1 – Bold Playlist Titles
 Released 21 December 2026. Small typography update for playlist views.
 
