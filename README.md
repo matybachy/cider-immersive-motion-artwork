@@ -1,6 +1,6 @@
 # Immersive Motion Artwork for Cider
 
-**Version 5.6.3** · [Download v5.6.3](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.3/immersive-motion-artwork-v5.6.3.zip) · [Modified Lyric Sources](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.3/lyric-sources-modified.zip) · [All releases](https://github.com/matybachy/cider-immersive-motion-artwork/releases)
+**Version 5.6.4** · [Download v5.6.4](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.4/immersive-motion-artwork-v5.6.4.zip) · [Modified Lyric Sources](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.3/lyric-sources-modified.zip) · [All releases](https://github.com/matybachy/cider-immersive-motion-artwork/releases)
 
  A Cider plugin that brings animated album artwork everywhere Cider shows a cover — and fixes the small things around it.
 
@@ -66,7 +66,7 @@ Cider is an Apple Music client. Apple Music has official animated ("motion") art
 
 ## History in one paragraph
 
-The plugin started as MP4 artwork in Immersive View (1.x), learned to detect self-uploaded animated artwork for any artist (2.x), spread animation across the interface and backgrounds (3.x), integrated Apple Music motion artwork, MiniPlayer support and bulk library scanning (4.x), and became a unified enhancement plugin by merging four previously separate plugins — Immersive Self-Uploaded Artwork, Custom EDM, Meteora Artwork Fix and Viewport Context Menus (5.x). Version 5.5.0 deliberately removed features again — sound analysis, batch analysis and other complexity — to keep the plugin focused on artwork, lyrics and interface fixes. Version 5.6.3 overhauled lyrics: smart source selection by synchronization quality, direct Desktop TTML integration and native progressive instrumental dots, together with a locally modified Lyric Sources (see below). The full, version-by-version history is in [CHANGELOG.md](CHANGELOG.md).
+The plugin started as MP4 artwork in Immersive View (1.x), learned to detect self-uploaded animated artwork for any artist (2.x), spread animation across the interface and backgrounds (3.x), integrated Apple Music motion artwork, MiniPlayer support and bulk library scanning (4.x), and became a unified enhancement plugin by merging four previously separate plugins — Immersive Self-Uploaded Artwork, Custom EDM, Meteora Artwork Fix and Viewport Context Menus (5.x). Version 5.5.0 deliberately removed features again — sound analysis, batch analysis and other complexity — to keep the plugin focused on artwork, lyrics and interface fixes. Version 5.6.4 overhauled lyrics: smart source selection by synchronization quality, direct Desktop TTML integration and native progressive instrumental dots, together with a locally modified Lyric Sources (see below). The full, version-by-version history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Installation
 
@@ -82,11 +82,11 @@ This is a personal plugin, developed against one library and one Cider installat
 
 - `plugin.js` — the whole plugin, one file.
 - `plugin.yml` — plugin metadata for Cider/PluginKit.
-- `CHANGELOG.md` — complete version history from v1.0.0 to v5.6.3.
+- `CHANGELOG.md` — complete version history from v1.0.0 to v5.6.4.
 
 ## Lyrics in v5.6.0
 
-Version 5.6.3 is a lyrics overhaul built around one idea: always show the best-synchronized lyrics available, on every surface, without manual switching.
+Version 5.6.4 is a lyrics overhaul built around one idea: always show the best-synchronized lyrics available, on every surface, without manual switching.
 
 ### Smart source selection
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## v5.6.4 (21 Dec 2026)
+
+Lyric Sources lives inside the plugin now. Before this you needed it installed as a second plugin next to mine, which was clunky and confused everyone, me included. One install from now on.
+
+Provider order, priority settings and the local lyrics cache are all in the same settings panel. There are cache controls too, including a clear button, for when something stale gets stuck and the lyrics refuse to update. Automatic source selection works exactly as before, word by word still beats line by line, and Desktop Lyrics timing validation came along with the move.
+
+The old separate Lyric Sources zip is not needed anymore. If you still have it installed, you can remove it.
+
 ## v5.6.3 (21 Dec 2026)
 
 Same Meteora problem as 5.6.2, different window. Desktop Player was showing the wrong artwork too, so that is fixed now, with the embedded square artwork (`assets/Meteora-Square.jpg`) so it looks the same everywhere. Local artwork loading had a compatibility issue on top of that, also fixed. MiniPlayer works exactly as it did in 5.6.2, I did not touch it this time. Lyric Sources is the same build again.
