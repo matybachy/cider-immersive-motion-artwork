@@ -5096,7 +5096,7 @@ function DN() {
           ],
           "<",
           f(b),
-          `>${/* @__PURE__ */ rn(b) ? " (readonly)" : ""}`
+          `>${ rn(b) ? " (readonly)" : ""}`
         ];
         if ( rn(b)) return [
           "div",
