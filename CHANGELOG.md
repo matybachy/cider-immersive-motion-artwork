@@ -1,5 +1,13 @@
 # Changelog
 
+## v5.6.5 (21 Dec 2026)
+
+Transparent Audio Settings. The panel has a lighter, 30% transparent background now, with its own toggle under Interface. Changes apply immediately, no restart, and the preference sticks.
+
+Dropdowns got the same treatment. Rounded corners, accent-colored highlights, translucent menus and tooltips, so they finally look like they belong to Cider instead of floating on top of it. The blur and dimming outside the panel are gone, that always felt heavy.
+
+First version of this made the whole app window transparent, which was not the plan. Fixed, the transparency stays inside the panel where it belongs. Audio processing itself is untouched.
+
 ## v5.6.4 (21 Dec 2026)
 
 Lyric Sources lives inside the plugin now. Before this you needed it installed as a second plugin next to mine, which was clunky and confused everyone, me included. One install from now on.
