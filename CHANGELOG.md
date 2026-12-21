@@ -1,5 +1,18 @@
 # Changelog
 
+## v5.6.1 – Bold Playlist Titles
+Released 21 December 2026. Small typography update for playlist views.
+
+### Added
+- Bold song titles in playlist views, matching the existing bold library styling.
+
+### Improved
+- Compatibility with Cider's marquee text rendering, so long scrolling titles keep the bold styling.
+- Bold styling consistency during virtual scrolling: rows that scroll into view are styled the same as the ones already on screen.
+
+### Unchanged
+- Existing typography settings and toggle behavior are preserved; the modified Lyric Sources from v5.6.0 is unchanged and still included.
+
 ## v5.6.0 – Lyrics Integration & Desktop Lyrics Overhaul
 Released 20 December 2026. Feature update focused on smart lyrics source selection, synchronization accuracy, Desktop Lyrics integration and native instrumental animations.
 
