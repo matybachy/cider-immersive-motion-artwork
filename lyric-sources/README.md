@@ -6,20 +6,9 @@ Version: 0.1.2+local.561
 
 ## Changes in this modified version
 
-### Improvements
-- Smart lyrics selection based on synchronization quality.
-- Apple Music prioritized when both providers offer identical timing quality.
-- Automatic switching to Community Word-by-Word lyrics when Apple Music only provides Line-by-Line timing.
-- Improved manual provider selection and fallback behavior.
-- Automatic retries for unsuccessful searches.
-- Improved caching, TTML validation and provider response handling.
-- Integration with Immersive Self-Uploaded Artwork v5.6.0 and Desktop Lyrics.
+I changed this because the stock version kept making choices I did not want. It picks lyrics by synchronization quality now, prefers Apple Music when both sides are equally good, and switches to Community word-by-word when Apple Music only has line-by-line. Manual provider selection still works and falls back properly.
 
-### Bug fixes
-- Incorrect Apple Music provider overrides.
-- False "Nothing found" results.
-- Synchronization recovery after track changes.
-- Unsuccessful searches are no longer cached long-term.
+Failed searches retry instead of being cached as "nothing found" forever. That was the most annoying bug, honestly. Caching and TTML validation are stricter, slow providers time out instead of hanging, and the whole thing talks directly to Immersive Self-Uploaded Artwork v5.6.0 and Desktop Lyrics, including the original TTML data.
 
 ## Installation
 
