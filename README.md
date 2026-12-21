@@ -120,3 +120,7 @@ The integration relies on the locally modified Lyric Sources in the `lyric-sourc
 ## Lyric Sources (modified version)
 
 The `lyric-sources/` folder contains my locally modified version of [Lyric Sources](https://github.com/Dazaike/cider-lyric-sources) by Dazaike, integrated with v5.6.0 smart lyrics selection and Desktop Lyrics. See `lyric-sources/README.md` for its changelog and installation.
+
+## A note on how this was made
+
+Full transparency: this plugin was built with a lot of AI help. I decide what it should do, test it in my own Cider every day and fix what annoys me, but a good part of the code was written and rewritten with AI assistance. Take that into account if that matters to you. Bug reports are welcome either way, I read them.
