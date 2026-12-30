@@ -1,3 +1,5 @@
+> **This modified version was made entirely by AI.**
+
 # Lyric Sources (modified version)
 
 This is my locally modified version of [Lyric Sources](https://github.com/Dazaike/cider-lyric-sources) by Dazaike, adjusted to work with Immersive Self-Uploaded Artwork v5.6.0 and Desktop Lyrics. The original plugin provides lyrics from lrc.red, BiniLyrics, LRCLIB, KuGou, Genius and more through Cider's Community lyrics provider; credit for the original work belongs to its author.

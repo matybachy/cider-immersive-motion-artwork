@@ -1,3 +1,5 @@
+> **This project was made entirely by AI.**
+
 # Immersive Motion Artwork for Cider
 
 **Version 5.6.6** · [Download v5.6.6](https://github.com/matybachy/cider-immersive-motion-artwork/releases/download/v5.6.6/immersive-motion-artwork-v5.6.6.zip) · [All releases](https://github.com/matybachy/cider-immersive-motion-artwork/releases)
