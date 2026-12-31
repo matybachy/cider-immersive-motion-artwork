@@ -1,9 +1,5 @@
 # Changelog
 
-## v5.6.8 (31 Dec 2026)
-
-Curator notes are transparent now. The album description card was sitting on its own solid brown background, which looked completely out of place over the artwork. That background is gone, for album, playlist and artist notes alike, so the text sits straight on the background behind it.
-
 ## v5.6.7 (31 Dec 2026)
 
 Album, playlist and other routed pages were getting an unwanted brown wash over them. That is gone now.
