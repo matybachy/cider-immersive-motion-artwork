@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.6.7 (31 Dec 2026)
+
+Album, playlist and other routed pages were getting an unwanted brown wash over them. That is gone now.
+
+Transparent background handling reaches further across Cider, while the Immersive Background itself still renders the artwork the same way. Settings and the rest of the plugin are untouched.
+
 ## v5.6.6 (21 Dec 2026)
 
 Audio Settings looks like glass now. Transparent, with a soft blur right behind the panel, and the artwork colors show through as they are. The black, gray and blue tints that kept creeping in are gone, and so is the dimming outside the panel.
