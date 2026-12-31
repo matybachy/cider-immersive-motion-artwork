@@ -1,5 +1,13 @@
 # Changelog
 
+## v5.6.10 (1 Jan 2027)
+
+Dialogs are glass too. Confirmation dialogs like Remove from Library were solid dark boxes, now they are almost fully transparent with a blur, a thin border and rounded corners, so the page behind shows through. There are four glass toggles in the settings now: curator notes, Add widget menu, layout edit bar and dialogs. This release also includes the glass Add widget menu and edit bar from the unreleased v5.6.9.
+
+## v5.6.9 (31 Dec 2026)
+
+The Add widget menu and the layout edit bar are glass now, same as curator notes. The widget menu sheet used to be a solid dark panel at 92% opacity, so it never matched the page behind it. All three glass surfaces can be turned off separately in the plugin settings: Glass curator notes, Glass Add widget menu and Glass layout edit bar.
+
 ## v5.6.8 (31 Dec 2026)
 
 Curator notes are glass now. The album description card used to sit on a solid brown background that had nothing to do with the artwork behind it. The card, the dialog around it and the backdrop are transparent now, with just a light tint from the album color, a blur and a thin border left, so the page behind it shows through. Works for album, playlist and artist notes.
