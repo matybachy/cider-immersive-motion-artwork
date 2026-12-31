@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.6.11 (1 Jan 2027)
+
+The Play button is not blown out white anymore. On albums with a very light key color Cider derived a pure white button with white text on it, so Play was invisible. The button now uses the album color directly with dark text and icon.
+
 ## v5.6.10 (1 Jan 2027)
 
 Dialogs are glass too. Confirmation dialogs like Remove from Library were solid dark boxes, now they are almost fully transparent with a blur, a thin border and rounded corners, so the page behind shows through. There are four glass toggles in the settings now: curator notes, Add widget menu, layout edit bar and dialogs. This release also includes the glass Add widget menu and edit bar from the unreleased v5.6.9.
