@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.6.12 (1 Jan 2027)
+
+Audio Settings is glass again. The panel had gone back to a solid black box because the glass rule ended up nested inside another style block and never reached the card. It is transparent with a blur, a thin border and rounded corners again, same as the other glass surfaces.
+
 ## v5.6.11 (1 Jan 2027)
 
 The Play button is not blown out white anymore. On albums with a very light key color Cider derived a pure white button with white text on it, so Play was invisible. The button now uses the album color directly with dark text and icon. It can be turned off in the settings with the Fix white Play button toggle.
