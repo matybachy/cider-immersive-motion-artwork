@@ -2,7 +2,7 @@
 
 ## v5.6.11 (1 Jan 2027)
 
-The Play button is not blown out white anymore. On albums with a very light key color Cider derived a pure white button with white text on it, so Play was invisible. The button now uses the album color directly with dark text and icon.
+The Play button is not blown out white anymore. On albums with a very light key color Cider derived a pure white button with white text on it, so Play was invisible. The button now uses the album color directly with dark text and icon. It can be turned off in the settings with the Fix white Play button toggle.
 
 ## v5.6.10 (1 Jan 2027)
 
