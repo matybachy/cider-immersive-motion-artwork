@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.6.13 (2 Jan 2027)
+
+The BetterLyrics panel is glass now. The lyrics source panel and the byline button under it were solid dark boxes sitting on top of the lyrics. They are translucent grey with a blur and a thin border now, matching Audio Settings, and rows inside the panel do not get a random highlight anymore.
+
 ## v5.6.12 (1 Jan 2027)
 
 Audio Settings is glass again. The panel had gone back to a solid black box because the glass rule ended up nested inside another style block and never reached the card. It is transparent with a blur, a thin border and rounded corners again, same as the other glass surfaces.
