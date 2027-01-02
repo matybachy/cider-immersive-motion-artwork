@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.6.13.1 (2 Jan 2027)
+
+The glass lyrics panel can be turned off now. There is a Glass lyrics panel toggle in the settings, on by default, same as the other glass surfaces.
+
 ## v5.6.13 (2 Jan 2027)
 
 The BetterLyrics panel is glass now. The lyrics source panel and the byline button under it were solid dark boxes sitting on top of the lyrics. They are translucent grey with a blur and a thin border now, matching Audio Settings, and rows inside the panel do not get a random highlight anymore.
